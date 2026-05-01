@@ -39,7 +39,28 @@ These choices decide your datasets, metrics, baselines, and what “success” m
 	- [x] Quantization (e.g., PTQ INT8)
 	- [ ] Structured pruning (channel pruning)
 	- [ ] Sparse/Top-K update compression (communication reduction)
+### 1.4 Communication efficiency (optional research lever)
 
+**v1 Baseline (LOCKED):**
+- No gradient compression; vanilla FedAvg/FedProx
+- **Per-round communication:** 54 MB (10 clients × 5.4 MB MobileNetV3-Small student upload)
+- **Total over 100 rounds:** 540 MB per client (~1 hour on 2 Mbps rural LTE, acceptable for overnight batch sync)
+- **Convergence criterion:** 100 fixed rounds (no early stopping in v1; simplifies baseline)
+
+**Optional Ablations (if time permits, add to FEATURE.md experiments):**
+
+| Lever | Mechanism | Expected Impact | Status |
+|------|-----------|-----------------|--------|
+| **Top-K gradient sparsity** | Transmit only top 10%–50% of gradient values; zero out rest before upload | 54 MB/round → 27–5.4 MB/round (10%–90% reduction) | Optional; requires careful analysis on non-IID (FedProx only) |
+| **Higher local epochs** | Increase from 5 to 10 epochs; reduces rounds needed to convergence | Potentially 100 rounds → 50–60 rounds; total comm: 270–324 MB | Optional; risk of client drift on non-IID (FedProx + monitoring required) |
+| **Early stopping (target-domain validation)** | Stop FL when PlantDoc val set plateaus | Varies by accuracy target; could save 20–40 rounds if plateau early | Optional; requires PlantDoc validation split (increases data setup complexity) |
+
+**Rationale for optional status:**
+1. **10 clients is manageable:** 540 MB is not prohibitive for rural deployment (batch training OK).
+2. **Scalability story (good for paper):** If v1 succeeds on 10 clients, optional ablations on sparsity show how to scale to 100+ clients without proportional cost (strong contribution claim).
+3. **Non-IID risk:** All three levers can degrade accuracy under non-IID if not carefully tuned. Baseline (no compression, FedProx) ensures reproducibility; ablations isolate the effect of each lever.
+
+**Decision:** Focus v1 on correctness + domain-shift reporting. If results are strong (+1.5 pp target-F1 achieved), *then* pursue sparsity ablations (10%, 50% Top-K) for final paper to demonstrate scalability.
 ---
 
 ## 2) Hypothesis (testable claim)
@@ -120,6 +141,97 @@ Most existing crop disease recognition models are either:
 - **Random seed:** Fixed seed for reproducibility (TBD in FEATURE.md)
 
 **Rationale:** α=0.1 induces strong non-IID (standard in FL literature); 10 clients balances FL overhead vs client count.
+
+### 5.4 Data management strategy (environment-agnostic) ✅ LOCKED
+
+**Problem:** PlantVillage (5 GB) + PlantDoc (1 GB) = 6 GB total. Cannot train on local laptop CPU; must use cloud GPU. But uploading 6 GB to cloud is slow and wasteful.
+
+**Solution: Hybrid strategy (local dev + cloud training)**
+
+**Local Development (MSI Laptop, Ryzen 5500U, CPU-only):**
+- Use `data/sample_subset/` (10 images per class, ~500 MB total)
+- Folder structure mirrors full dataset: `sample_subset/color/Apple___Apple_scab/img_*.jpg`
+- Purpose: Unit testing only (code validation, architecture checks, no GPU needed)
+- Creation: `python scripts/create_sample_subset.py --seed 42 --per_class 10`
+- Commit to Git: YES (lightweight, enables CI/testing for all contributors)
+
+**Cloud Training (Kaggle - PREFERRED):**
+- Use **Kaggle's built-in "Add Data" feature** (read-only mounts, no download/upload)
+- PlantVillage mounted at: `/kaggle/input/plantvillage-dataset/color/`
+- PlantDoc mounted at: `/kaggle/input/plantdoc-dataset/train/` (verify exact path on Kaggle)
+- Dataset versions pinned: Document PlantVillage [Kaggle ID], PlantDoc [Kaggle ID] in metadata (reproducibility)
+- Speed: ~10 seconds to load 6 GB (internal Kaggle network, much faster than download)
+
+**Cloud Training (Colab - FALLBACK):**
+- Option A: Copy datasets to Google Drive beforehand (if you have storage)
+  - Mount Drive: `from google.colab import drive; drive.mount('/content/drive')`
+  - Load from Drive path: `/content/drive/My Drive/datasets/plantvillage/`
+  - Speed: ~2-3 minutes (depends on Drive speed)
+- Option B: Use Kaggle API directly (requires setup)
+  ```python
+  !kaggle auth login  # Requires ~/.kaggle/kaggle.json
+  !kaggle datasets download -d username/plantvillage-dataset -p /tmp/
+  ```
+  - Speed: ~10-15 minutes (depends on Kaggle API throttle)
+
+**Code (config.yaml - single source of truth):**
+```yaml
+data:
+  local_sample_path: "./data/sample_subset"
+  kaggle_plantvillage_path: "/kaggle/input/plantvillage-dataset"
+  kaggle_plantdoc_path: "/kaggle/input/plantdoc-dataset"
+  is_cloud: false  # Set to true in Kaggle/Colab notebooks
+  dataset_version_pv: "plantvillage_kaggle_2024_v1"
+  dataset_version_pd: "plantdoc_kaggle_2024_v1"
+  sample_subset_seed: 42
+```
+
+**Code (data_loader.py pattern):**
+```python
+import os
+from pathlib import Path
+import yaml
+
+def get_data_root(config, dataset_name):
+    """Resolve dataset path based on environment."""
+    if config['is_cloud']:
+        if dataset_name == 'plantvillage':
+            return Path(config['kaggle_plantvillage_path']) / 'color'
+        elif dataset_name == 'plantdoc':
+            return Path(config['kaggle_plantdoc_path'])
+    else:
+        return Path(config['local_sample_path'])
+
+# Usage in training script:
+with open('config.yaml', 'r') as f:
+    config = yaml.safe_load(f)['data']
+pv_root = get_data_root(config, 'plantvillage')
+pd_root = get_data_root(config, 'plantdoc')
+```
+
+**.gitignore (prevent accidental commits):**
+```
+# Full datasets (too large)
+/data/plantvillage/
+/data/plantdoc/
+
+# Sample subset (KEEP - enable CI testing)
+!/data/sample_subset/
+
+# Cache, checkpoints
+/models/checkpoints/
+/results/
+*.pyc
+__pycache__/
+```
+
+**Reproducibility checklist:**
+- [ ] Log dataset version + Kaggle/local path in `results/metadata.json`
+- [ ] Pin random seeds for Dirichlet split (section 5.3)
+- [ ] Document cloud platform (Kaggle/Colab), GPU type, CUDA version
+- [ ] Save sample subset config (seed, classes, images per class) alongside results
+
+**Decision:** Kaggle is strongly preferred (faster, no auth setup, large resource quota). Only use Colab if Kaggle notebooks hit runtime limits.
 
 ---
 
