@@ -71,19 +71,55 @@ Most existing crop disease recognition models are either:
 
 ## 5) Data plan (lab → field) + non-IID simulation
 
-### 5.1 Datasets
-- **Source (lab / base):** PlantVillage (used for pre-training or warm-start).
-- **Target (field / real-world):** choose one:
-	- **PlantDoc** (often more “in-the-wild”; best fit if you choose *detection*)
-	- A self-curated “in-the-wild” subset (noisy backgrounds, variable lighting)
+### 5.1 Datasets ✅ LOCKED (Analysis Complete)
 
-**Selected for v1 (classification):** use a *classification-compatible* target set (either a self-curated subset or a PlantDoc-derived classification subset with a clearly documented label mapping and filtering).
+**Source (Lab):**
+- **PlantVillage (color only):** 54,305 total images, 38 classes
+- **After filtering for overlap:** 47,394 images (87.3%), 37 overlapping classes
+- **Excluded:** Orange___Haunglongbing (5,507 imgs), Tomato___Target_Spot (1,404 imgs) — no PlantDoc equivalent
 
-### 5.2 Domain gap evaluation (required)
-Evaluate generalization Source → Target and report the delta explicitly (not just absolute scores).
+**Target (Semi-Field):**
+- **PlantDoc (Cropped-Classification):** 2,922 total images
+  - Train: 2,670 images (28 classes)
+  - Test: 252 images (27 classes)
+  - Domain: Internet-scraped field-like images (variable lighting, backgrounds, multi-leaf context)
+- **Rationale:** Classification format ready-to-use; 87.3% class overlap with PlantVillage; represents realistic domain shift (lab → field-like)
+- **Limitation:** Small test set (252 images) → report confidence intervals; use stratified k-fold validation
 
-### 5.3 Non-IID client splits (required)
-Simulate clients so each client has a skewed distribution (e.g., by crop type / geography). Keep an IID split as a baseline sanity check.
+**Class Mapping Summary:**
+- 36/38 PlantVillage classes map to PlantDoc equivalents
+- Crops included: Apple, Blueberry, Cherry, Corn, Grape, Peach, Pepper, Potato, Raspberry, Soybean, Squash, Strawberry, Tomato
+- Cross-domain evaluation possible for all mapped classes
+
+### 5.2 Domain gap evaluation (required) ✅ LOCKED
+
+**Baseline domain gap measurement (MANDATORY before FL):**
+1. Train teacher (ViT-Base) on full PlantVillage (filtered, 47.4K images)
+2. Evaluate on PlantDoc test set (252 images)
+3. Record "Source-only macro-F1" (upper bound for how much KD can improve)
+4. Report delta: PlantVillage train acc vs PlantDoc test acc (explicit domain shift estimate)
+5. Expected gap: 15-25 pp (lab → field-like is substantial)
+
+**Acceptance criterion:** Baseline gap must be ≥5 pp, otherwise KD benefit is unclear.
+
+**Evaluation strategy:**
+- Report **Source macro-F1** and **Target macro-F1** separately for every method
+- Use macro-F1 (not accuracy) to handle class imbalance
+- Use per-class F1 to identify which crops suffer most from domain shift
+
+### 5.3 Non-IID client splits (required) ✅ LOCKED
+
+**Non-IID mechanism: Dirichlet(α=0.1)**
+
+**Setup:**
+- Generate two client distributions:
+  1. **IID baseline:** Each client gets balanced class distribution (sanity check)
+  2. **Non-IID test:** Use Dirichlet(α=0.1) on PlantDoc train set (2,670 images) to create skewed per-client distributions
+- **Number of clients:** 10 clients (each ~267 images on average, but skewed)
+- **Per-client image count:** varies 100-350 images depending on Dirichlet sampling
+- **Random seed:** Fixed seed for reproducibility (TBD in FEATURE.md)
+
+**Rationale:** α=0.1 induces strong non-IID (standard in FL literature); 10 clients balances FL overhead vs client count.
 
 ---
 
@@ -96,25 +132,41 @@ Simulate clients so each client has a skewed distribution (e.g., by crop type / 
 ### 6.2 Knowledge distillation (required)
 Student learns from teacher outputs (soft targets). KD must be ablated (on/off).
 
-### 6.3 Federated learning (baseline first)
-- **Baseline:** FedAvg
-- **Optional:** FedProx (only if ablation shows it helps non-IID stability)
+### 6.3 Federated learning (baseline first) ✅ LOCKED
 
-### 6.4 One “sharp edge” (optional novelty lever)
+**Baselines (both REQUIRED, not optional):**
+- **FedAvg:** Vanilla averaging, standard baseline
+- **FedProx:** Proximal term for non-IID stability (critical for strong non-IID results)
 
-To avoid a generic “engineering-only” story, pick **one** differentiator (still Q2-friendly).
+**Training setup:**
+- **Number of rounds:** 100 rounds (communication budget; stop early if convergence detected)
+- **Local epochs per round:** 5 local epochs per client
+- **Batch size:** 32 (per client, matches mobile deployment)
+- **Learning rate:** 0.01 (adaptive schedule TBD in FEATURE.md)
 
-- [x] **Adaptive KD under non-IID** (recommended): dynamically weight KD loss per client (and/or per batch) based on teacher confidence or client data skew.
-- [ ] **Domain-aware FL analysis:** separate clients by domain (lab vs field) and study aggregation impact.
-- [ ] **Communication-efficient KD:** distill only selected logits/features to reduce communication.
+**Communication cost accounting:**
+- Measure: MB per round (model upload + aggregation)
+- MobileNetV3-Small FP32: ~5.4 MB per model
+- Approximate per-round: 5.4 MB × 10 clients = 54 MB round-trip
+- Total 100 rounds: ~540 MB per client (document explicitly in results)
+- Realistic bandwidth (2 Mbps LTE): ~1 hour upload time for full FL run (acceptable for edge use)
 
-If you pick Adaptive KD, the simplest implementation is a weighted KD loss:
+### 6.4 One "sharp edge" (optional novelty lever) ✅ LOCKED
 
-$$
-\mathcal{L} = \mathcal{L}_{\text{CE}}(y, p_s) + \lambda(x)\, T^2\, \mathrm{KL}(\sigma(z_t/T)\,\|\,\sigma(z_s/T))
-$$
+**Selected: Adaptive KD under non-IID (OPTIONAL ABLATION, not required contribution)**
 
-where $\lambda(x)$ increases when the teacher is confident (or decreases when uncertain), so noisy target-domain samples don’t over-trust the teacher.
+**Formula:**
+$$\mathcal{L} = \mathcal{L}_{\text{CE}}(y, p_s) + \lambda(x) \cdot T^2 \cdot \mathrm{KL}(\sigma(z_t/T) \| \sigma(z_s/T))$$
+
+where:
+- $\lambda(x) = 1 - H(\sigma(z_t))$ (teacher entropy-based confidence)
+- $H$ = Shannon entropy; high entropy (uncertain) → low $\lambda$ (discount KD loss)
+- $T$ = temperature parameter (TBD in FEATURE.md, typically 4-20)
+- Benefit: Noisy/non-IID client samples don't over-trust uncertain teacher predictions
+
+**Status:** Treated as **OPTIONAL ablation** (on/off) in experiments, not required contribution. If results show no improvement, can be removed.
+
+**Rationale:** Under non-IID, some clients have label-scarce, noisy samples. Adaptive weighting prevents KD from hurting on uncertain samples.
 
 ---
 
@@ -142,70 +194,176 @@ Q2 papers need a narrative, not just a list.
 2. Run on-device inference using the TensorFlow Lite `benchmark_model` tool via ADB.
 3. Report: median latency (ms) over ≥100 runs, input size 224×224, batch=1, number of threads used, device model, Android version.
 
-### 7.4 Minimum baseline set (must-have)
-- Centralized training (upper bound)
-- Local-only training (no FL)
-- FedAvg without KD
-- KD without FL (central KD or local KD depending on setup)
-- Full method
+### 7.4 Minimum baseline set (must-have) ✅ LOCKED
 
-### 7.5 Ablations (must-have)
-- Remove KD
-- Remove chosen optimization (quantization/pruning/sparse updates)
-- IID vs non-IID client splits
-- Source-only vs Source→Target evaluation
+- Centralized training on PlantVillage (no FL, upper bound)
+- Local-only training on PlantDoc (no FL, no collaboration, lower bound)
+- **FedAvg without KD** (FL baseline)
+- **FedProx without KD** (FL baseline for non-IID stability)
+- **Centralized KD** (teacher→student on PlantVillage, no FL) — optional but recommended
+- **FedAvg + KD** (full method)
+- **FedProx + KD** (full method with non-IID robust aggregation)
 
-### 7.6 Trade-off table (include in final report)
+### 7.5 Ablations (must-have) ✅ LOCKED
 
-| Method | Source (macro-F1) | Target (macro-F1) | Model size (MB) | Comm/round (MB) | Total comm (MB) | Latency (ms) |
-|-------|--------------:|--------------:|----------------:|----------------:|----------------:|-------------:|
-| Centralized | TBD | TBD | TBD | — | — | TBD |
-| Local-only | TBD | TBD | TBD | 0 | 0 | TBD |
-| FedAvg | TBD | TBD | TBD | TBD | TBD | TBD |
-| KD-only | TBD | TBD | TBD | — | — | TBD |
-| Full method | TBD | TBD | TBD | TBD | TBD | TBD |
+**Required ablations (to isolate each factor):**
+- [ ] **KD effect:** FedAvg ± KD (with/without)
+- [ ] **Non-IID stability:** FedAvg vs FedProx (both on non-IID, both without KD first)
+- [ ] **IID vs Non-IID:** FedAvg+KD on IID vs non-IID splits (domain shift depends on data distribution)
+- [ ] **Adaptive KD:** FedProx+KD with/without adaptive weighting $\lambda(x)$ (optional, only if time permits)
+- [ ] **Quantization impact:** Teacher FP32 vs INT8, Student FP32 vs INT8 (edge cost)
+- [ ] **Source-only vs Cross-domain:** Train/eval on PlantVillage only vs PlantVillage→PlantDoc (domain gap effect)
+- [ ] **Teacher model:** ViT-Base vs EfficientNet-B3 as teacher (justifies ViT choice if made)
+
+### 7.6 Trade-off table (include in final report) ✅ TEMPLATE READY
+
+| Method | Source (macro-F1) | Target (macro-F1) | Domain Gap | Model size (MB) | Comm/round (MB) | Total comm (MB) | Latency (ms) |
+|-------|--------------:|--------------:|-------------:|----------------:|----------------:|----------------:|-------------:|
+| Centralized (no FL) | TBD | TBD | Δ=TBD | 5.4 (FP32) | — | — | TBD |
+| Local-only (no FL) | TBD | TBD | — | 5.4 (FP32) | 0 | 0 | TBD |
+| FedAvg (IID) | TBD | TBD | Δ=TBD | 5.4 (FP32) | 54 | 5,400 | TBD |
+| FedAvg (Non-IID) | TBD | TBD | Δ=TBD | 5.4 (FP32) | 54 | 5,400 | TBD |
+| FedProx (Non-IID) | TBD | TBD | Δ=TBD | 5.4 (FP32) | 54 | 5,400 | TBD |
+| FedAvg + KD (IID) | TBD | TBD | Δ=TBD | 1.5 (INT8) | 54 | 5,400 | TBD |
+| FedAvg + KD (Non-IID) | TBD | TBD | Δ=TBD | 1.5 (INT8) | 54 | 5,400 | TBD |
+| FedProx + KD (Non-IID) | TBD | TBD | Δ=TBD | 1.5 (INT8) | 54 | 5,400 | TBD |
+
+**Notes:**
+- Domain gap Δ = Source F1 - Target F1 (expected ~15-25 pp baseline)
+- Model sizes: FP32 ≈5.4 MB (MobileNetV3-Small), INT8 ≈1.5 MB (after quantization)
+- Comm/round: 54 MB = 10 clients × 5.4 MB student upload
+- Total comm over 100 rounds: 54 × 100 = 5,400 MB ≈ 540 MB per client
 
 ---
 
-## 8) Success criteria (definition of “done”)
+## 8) Success criteria (definition of "done") ✅ LOCKED
 
 These are the v1 targets chosen for a Q2-ready paper.
 
-- **Target-domain macro-F1:** Full method ≥ FedAvg (no KD) by **+2.0 pp** (absolute) on the target dataset.
-- **Domain gap reporting:** report Source macro-F1 vs Target macro-F1 for every method (explicit deltas).
-- **Student footprint:** INT8 student model file size ≤ **10 MB**.
-- **Edge runtime:** batch=1, 224×224 input, median latency ≤ **250 ms** per image on Samsung Galaxy A31 (state Android version, threads, and benchmarking procedure).
-- **Communication accounting:** report MB/round + total MB/client for all FL runs (even if quantization is the only optimization lever).
-- **Reproducibility:** one config-driven command/script reproduces key tables (saves config, seeds, metrics, and checkpoints).
+- **Target-domain macro-F1:** Full method (FedProx+KD) ≥ FedAvg (no KD) by **+1.5 pp** (absolute) on PlantDoc test set.
+  - Rationale: Small test set (252 imgs) requires conservative target; +1.5 pp is achievable, statistically meaningful.
+  
+- **Domain gap reporting (MANDATORY):** Explicitly report Source (PlantVillage val) macro-F1 vs Target (PlantDoc test) macro-F1 for **every method**. Baseline domain gap (centralized PV→PlantDoc) must be ≥5 pp to justify KD.
+
+- **Student footprint:** INT8 student model file size ≤ **10 MB** (MobileNetV3-Small achieves ~1.5 MB easily).
+
+- **Edge runtime:** batch=1, 224×224 input, median latency ≤ **250 ms** per image on Samsung Galaxy A31 (document: Android version, number of threads, TensorFlow Lite benchmark tool).
+  - Fallback: If device unavailable, CPU baseline on 4-core machine, report thread count.
+
+- **Communication accounting (MANDATORY):** Report for all FL runs:
+  - MB per round (upload model gradients)
+  - Total MB per client over 100 rounds (~540 MB per client for MobileNetV3-Small)
+  - Time to aggregation at 2 Mbps (realistic rural LTE)
+
+- **Reproducibility:** One config-driven script reproduces all key tables. Save: seeds, hyperparams, data splits, model checkpoints, metrics.
 
 ---
 
-## 9) Proposed repo structure (implementation map)
+## 9) Reproducibility specification (CRITICAL DETAILS) ✅ LOCKED for FEATURE.md
+
+**These must be specified in FEATURE.md before implementation:**
+
+### 9.1 Data splits & augmentation
+- [ ] **Train/val/test ratio:** TBD (recommend 60/20/20 for PlantVillage, use PlantDoc test as-is)
+- [ ] **Stratified split:** By crop type to avoid class imbalance
+- [ ] **Augmentation pipeline:** 
+  - Resize: 224×224 (standard for MobileNetV3)
+  - Normalization: ImageNet stats (R,G,B means/stds)
+  - Train augmentation: Random horizontal flip, color jitter, Gaussian blur
+  - Test augmentation: Center crop only (deterministic)
+- [ ] **Random seed strategy:** Fixed seed (e.g., 42) for all random operations (Dirichlet splits, train shuffles, weight init)
+
+### 9.2 Federated learning setup
+- [ ] **Non-IID Dirichlet seed:** Reproducible split generation script
+- [ ] **Client sampling:** All 10 clients per round (no random sampling initially)
+- [ ] **Optimizer:** SGD with momentum 0.9 (or Adam, TBD)
+- [ ] **Learning rate schedule:** Constant vs decay (TBD in FEATURE.md)
+- [ ] **Checkpoint strategy:** Save best model on target val set, EMA updates, or both?
+
+### 9.3 Model training
+- [ ] **Local development hardware:** Ryzen 5500U (CPU only, for code writing and unit testing)
+- [ ] **Cloud training hardware:** Kaggle GPU (Tesla T4 or P100) OR Colab GPU/TPU
+- [ ] **Framework & CUDA:** TensorFlow 2.x or PyTorch (auto-configured on cloud platform)
+- [ ] **Batch size per client:** 32 (locked)
+- [ ] **Teacher initialization:** Pretrained on ImageNet? From scratch? (TBD)
+- [ ] **Student initialization:** From scratch, matches teacher architecture but smaller
+- [ ] **KD temperature T:** Recommend 4-20, test in ablation (TBD)
+- [ ] **KD weight in loss:** α×CE_loss + (1-α)×KD_loss, where α TBD (typical 0.5-0.7)
+
+### 9.3b Development & Training Environment ✅ LOCKED
+
+**Two-environment strategy (STANDARD for ML without local GPU):**
+
+**Environment 1: Local Development (MSI Modern 14, Ryzen 5500U, no GPU)**
+- Write code: VS Code
+- Unit tests: CPU-only (fast for small tests)
+- Data exploration: Local PlantVillage/PlantDoc subset
+- Model architecture validation: CPU inference only
+- Push to GitHub: All code ready for cloud
+
+**Environment 2: Cloud Training (Kaggle/Colab)**
+- Pull code from GitHub
+- Mount datasets (Kaggle datasets or Colab Drive)
+- **Training runs ONLY on cloud GPU** (Kaggle TPU/GPU, Colab GPU/TPU)
+- Save results: CSV + model checkpoints → download locally or GitHub
+
+**Code requirements to work on BOTH:**
+- All paths relative or using `os.path.join()` (not hardcoded `/home/...`)
+- Config file (YAML/JSON) specifies `data_path`, `batch_size`, `num_epochs` (no hardcoding)
+- Requirements.txt pinned for reproducibility
+- Model save/load agnostic to device (use `torch.load(..., map_location='cpu')` etc.)
+- Logging to CSV (works on any OS/cloud provider)
+
+### 9.4 Edge deployment
+- [ ] **Export format:** TensorFlow Lite (.tflite)
+- [ ] **Quantization calibration:** 500 random images from PlantVillage
+- [ ] **Benchmark tool:** TensorFlow Lite benchmark_model (via ADB on Galaxy A31)
+- [ ] **Benchmark settings:** num_runs=100, num_threads=4 (adjust per device cores)
+- [ ] **Input specs:** Batch=1, 224×224, RGB, float32
+
+### 9.5 Version control & code organization
+- [ ] Git commit hash for exact reproducibility
+- [ ] All configs in single YAML/JSON file (no hardcoded values)
+- [ ] Seeds logged in results file
+- [ ] Logging: Save all metrics, losses per round, per-client performance
+
+## 10) Proposed repo structure (implementation map) ✅ LOCKED
 
 ```text
 fed-edge-crop/
+├── data/
+│   ├── plantvillage/          # Source dataset (lab images)
+│   ├── plantdoc/              # Target dataset (field-like images)
+│   ├── data_splits.py         # Train/val/test split logic
+│   └── class_mapping.json     # PlantVillage → PlantDoc label mapping
 ├── core/
-│   ├── federated_server.py    # Global model aggregation (FedAvg/FedProx)
-│   ├── federated_client.py    # Local training & optional compression logic
-│   └── distillation_loss.py   # Teacher-Student knowledge transfer
+│   ├── federated_server.py    # FedAvg & FedProx aggregation
+│   ├── federated_client.py    # Local training with KD
+│   ├── distillation_loss.py   # KD loss (standard + adaptive variants)
+│   └── config.yaml            # All hyperparams (no hardcoding)
 ├── models/
-│   ├── teacher_vit.py         # Teacher model
-│   ├── student_mobilenet.py   # Student model
-│   └── custom_blocks.py       # (Optional) lightweight blocks
+│   ├── teacher_vit.py         # Teacher: ViT-Base (or EfficientNet-B3)
+│   ├── student_mobilenet.py   # Student: MobileNetV3-Small
+│   └── model_utils.py         # Load, save, export utilities
 ├── optimization/
-│   ├── hardware_quantizer.py  # (Optional) PTQ export
-│   └── structured_pruning.py  # (Optional) channel pruning
+│   ├── quantizer.py           # PTQ INT8 export to TFLite
+│   └── pruning.py             # (Optional) channel pruning
 ├── deployment/
-│   ├── edge_benchmarking.py   # Run latency/memory benchmarks
-│   └── energy_profiler.py     # Optional: power/energy logic
+│   ├── edge_benchmarking.py   # TFLite latency/memory profiling
+│   └── export_tflite.py       # Model export pipeline
 ├── evaluation/
-│   ├── cross_domain_test.py   # Lab vs Field generalization analysis
-│   └── xai_interpretability.py # Optional: Grad-CAM audit
+│   ├── cross_domain_eval.py   # Source vs Target reporting
+│   ├── metrics.py             # Macro-F1, per-class F1, domain gap
+│   └── xai_interpretability.py # (Optional) Grad-CAM
+├── experiments/
+│   ├── train_baseline.py      # Centralized training
+│   ├── train_fl.py            # FedAvg/FedProx training
+│   ├── ablation_kd.py         # ±KD ablations
+│   └── results_table.py       # Generate final trade-off table
+├── requirements.txt           # Python deps (TF, torch, etc.)
+├── README.md                  # Setup & run instructions
+└── FEATURE.md                 # Step 2: Detailed requirements (IN PROGRESS)
 ```
-
----
-
-## 10) Risks & mitigations
 
 - **Dataset/task mismatch (PlantVillage vs PlantDoc):** lock task in Section 1.1; if using PlantDoc for classification, define how labels/ROIs are derived.
 - **Target-domain collapse:** include strong augmentation (lighting, blur, noise) and optionally small target fine-tuning; report it transparently.
@@ -213,19 +371,110 @@ fed-edge-crop/
 
 ---
 
-## 11) SDLC mapping (7 steps)
+## 11) Development & Deployment Workflow ✅ LOCKED
 
-1. **Planning:** this document (scope + hypothesis + experiment plan)
-2. **Requirements:** `FEATURE.md`
-3. **Design:** architecture + interfaces (server/client/model/config)
-4. **Implementation:** training pipeline + FL simulator + KD + chosen optimization
-5. **Testing/Validation:** reproducibility + metrics sanity checks + key ablations
-6. **Deployment:** export student model + edge benchmark script
-7. **Maintenance:** documentation, configs, experiment logs
+**Code Development → GitHub → Cloud Training → Results Pipeline:**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ LOCAL DEVELOPMENT (MSI Modern 14, CPU only)                      │
+│ • VS Code: Write code, unit tests (CPU)                          │
+│ • Config: Single YAML for all environments                       │
+│ • Data: Sample subset (100 images) for testing                   │
+│ • Git: Commit & push to GitHub                                   │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                               ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ GITHUB REPOSITORY                                                │
+│ • All code, configs, requirements.txt                            │
+│ • README with Kaggle/Colab setup instructions                    │
+│ • NO data files (only .gitignore paths)                          │
+└──────────────────────────────┬──────────────────────────────────┘
+                               │
+                   ┌───────────┴───────────┐
+                   ↓                       ↓
+        ┌──────────────────────┐  ┌────────────────────┐
+        │ KAGGLE NOTEBOOK      │  │ GOOGLE COLAB       │
+        │ • GPU/TPU access     │  │ • Free GPU/TPU     │
+        │ • Native datasets    │  │ • Drive mount      │
+        │ • 9-hour runtime     │  │ • 12-hour runtime  │
+        └──────────────────────┘  └────────────────────┘
+                   │                       │
+                   └───────────┬───────────┘
+                               ↓
+                ┌─────────────────────────────────┐
+                │ TRAINING OUTPUTS                 │
+                │ • Model checkpoints (.pt/.h5)   │
+                │ • Results CSV (metrics)          │
+                │ • Logs (TensorBoard, wandb)     │
+                │ • Download or version control   │
+                └─────────────────────────────────┘
+```
+
+**Key Design Principles:**
+1. **Code is environment-agnostic:** Works on laptop (CPU test), Kaggle (GPU training), Colab (GPU training)
+2. **Config-driven:** Single `config.yaml` specifies `data_path`, `model_path`, `num_epochs`, `gpu_id`
+3. **Relative paths:** All file paths relative to repo root (not `/home/...` absolute paths)
+4. **Reproducibility:** All RNG seeds fixed in config, logged in output
+5. **Cloud-ready:** `requirements.txt` pinned, no hardcoded credentials, uses environment variables
 
 ---
 
-## Next action (to feel fully sure)
+## 12) SDLC mapping (7 steps)
 
-Run the project using the locked scope above, then replace the `TBD` entries in the trade-off table with your measured values.
+1. **Planning:** ✅ **COMPLETE** — this document (scope + hypothesis + experiment plan, all critical decisions locked)
+2. **Requirements:** ⏳ **IN PROGRESS** — `FEATURE.md` (detailed specs, TBDs filled in)
+3. **Design:** 📋 **QUEUED** — architecture + interfaces (server/client/model/config)
+4. **Implementation:** 📋 **QUEUED** — training pipeline + FL simulator + KD + quantization
+5. **Testing/Validation:** 📋 **QUEUED** — reproducibility + metrics sanity checks + key ablations
+6. **Deployment:** 📋 **QUEUED** — export student model + edge benchmark script
+7. **Maintenance:** 📋 **QUEUED** — documentation, configs, experiment logs
+
+---
+
+## 13) Final Checklist: Ready for Step 2 (FEATURE.md)? ✅ GO
+
+| Item | Status | Details |
+|------|--------|---------|
+| **Task** | ✅ LOCKED | Classification (not detection) |
+| **Device** | ✅ LOCKED | Samsung Galaxy A31 (Android) |
+| **Dataset Source** | ✅ LOCKED | PlantVillage (54,305 images, 38 classes) |
+| **Dataset Target** | ✅ LOCKED | PlantDoc (2,922 images, 28 classes, 87.3% overlap) |
+| **Teacher Model** | ✅ LOCKED | ViT-Base (or EfficientNet-B3 if ablated) |
+| **Student Model** | ✅ LOCKED | MobileNetV3-Small |
+| **Edge Optimization** | ✅ LOCKED | Quantization (PTQ INT8); pruning optional |
+| **Knowledge Distillation** | ✅ LOCKED | Standard + Adaptive (optional ablation) |
+| **FL Algorithm** | ✅ LOCKED | FedAvg + FedProx (both required baselines) |
+| **Non-IID Mechanism** | ✅ LOCKED | Dirichlet(α=0.1) with 10 clients |
+| **Communication Rounds** | ✅ LOCKED | 100 rounds, ~540 MB per client total |
+| **Domain Gap Reporting** | ✅ LOCKED | Mandatory: Source F1 vs Target F1 per method |
+| **Success Criteria** | ✅ LOCKED | +1.5 pp target F1, ≤10 MB, ≤250 ms, communication tracked |
+| **Ablations** | ✅ LOCKED | KD, FedProx, IID, Adaptive KD, quantization, teacher model |
+| **Reproducibility Gaps** | ✅ LOCKED | TBDs identified; will be filled in FEATURE.md |
+| **Repo Structure** | ✅ LOCKED | Modular, config-driven, all components defined |
+
+---
+
+## 14) Next Action: Draft FEATURE.md (Step 2)
+
+**Goal:** Fill in all remaining TBDs with exact specifications.
+
+**Timeline:** This week (by May 3, 2026)
+
+**TBDs to resolve in FEATURE.md:**
+```
+- [ ] Train/val/test split strategy (60/20/20 or custom?)
+- [ ] Augmentation pipeline (exact transforms, parameters)
+- [ ] Random seed for reproducibility (recommend: 42)
+- [ ] Optimizer & learning rate schedule (SGD momentum 0.9? Adam?)
+- [ ] Teacher initialization (ImageNet pretrained or scratch?)
+- [ ] KD temperature T (recommend: ablate 4-20)
+- [ ] KD loss weight α (recommend: ablate 0.5-0.7)
+- [ ] Benchmark hardware specs (GPU? CPU? CUDA version?)
+- [ ] TFLite quantization calibration data (500 random PV images)
+- [ ] Galaxy A31 benchmark settings (num_runs, num_threads)
+```
+
+**Rationale:** Step 1 (Planning) established WHAT and WHY. Step 2 (Requirements/FEATURE.md) will establish HOW and WHERE for every decision.
  
