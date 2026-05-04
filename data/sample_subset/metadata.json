@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "per_class_pv": 10,
+  "per_class_pd": 5,
+  "plantvillage_classes": 36,
+  "plantvillage_images": 360,
+  "plantdoc_train_classes": 28,
+  "plantdoc_test_classes": 27,
+  "plantdoc_images": 271,
+  "total_images": 631,
+  "generated_at": "2026-05-04T20:11:36.469328"
+}

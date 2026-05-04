@@ -1,0 +1,93 @@
+# ── Environment ──────────────────────────────────────────────────────────────
+environment:
+  is_cloud: false          # Set true on Kaggle/Colab
+  device: "cpu"            # "cuda" on cloud
+  num_workers: 4
+  seed: 42
+
+# ── Data paths ───────────────────────────────────────────────────────────────
+data:
+  # Local dev (sample subset)
+  local_sample_plantvillage: "./data/sample_subset/plantvillage"
+  local_sample_plantdoc:     "./data/sample_subset/plantdoc"
+  # Full datasets (Kaggle cloud)
+  kaggle_plantvillage_path: "/kaggle/input/datasets/abdallahalidev/plantvillage-dataset/color"
+  kaggle_plantdoc_train:    "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset/train"
+  kaggle_plantdoc_test:     "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset/test"
+  # Full datasets (Colab fallback)
+  colab_plantvillage_path:  "/content/drive/MyDrive/datasets/plantvillage/color"
+  colab_plantdoc_path:      "/content/drive/MyDrive/datasets/plantdoc"
+  # Splits
+  plantvillage_train_ratio: 0.6
+  plantvillage_val_ratio:   0.2
+  plantvillage_test_ratio:  0.2
+  plantdoc_val_ratio:       0.2   # 20% of PlantDoc train → val
+  num_classes: 36
+  seed: 42
+  # Image settings
+  input_size: [224, 224]
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std:  [0.229, 0.224, 0.225]
+  # Training augmentation params
+  aug_train:
+    flip_p:              0.5
+    jitter_brightness:   0.2
+    jitter_contrast:     0.2
+    jitter_saturation:   0.2
+    blur_sigma_min:      0.5
+    blur_sigma_max:      1.5
+    rotate_degrees:      15
+  # Test augmentation params
+  aug_test:
+    center_crop: false   # Resize-only for v1
+
+# ── Models ───────────────────────────────────────────────────────────────────
+models:
+  teacher:
+    name: "vit_base"                     # vit_base | efficientnet_b3
+    timm_name: "vit_base_patch16_224"
+    num_classes: 36
+    pretrained: true
+    freeze_backbone: false
+  student:
+    name: "mobilenetv3_small"            # mobilenetv3_small | mobilenetv3_large
+    num_classes: 36
+    pretrained: true
+    freeze_backbone: false
+
+# ── Federated Learning ────────────────────────────────────────────────────────
+federated_learning:
+  algorithm: "fedprox"     # fedavg | fedprox
+  num_clients: 10
+  num_rounds: 100
+  local_epochs: 5
+  batch_size: 32
+  learning_rate: 0.01
+  momentum: 0.9
+  fedprox_mu: 0.01         # Proximal coefficient (FedProx only)
+  iid_mode: false          # true = IID split, false = non-IID Dirichlet
+  non_iid_alpha: 0.1       # Dirichlet α (used when iid_mode=false)
+  val_every_n_rounds: 5    # Evaluate on target domain every N rounds
+
+# ── Knowledge Distillation ───────────────────────────────────────────────────
+knowledge_distillation:
+  enabled: true
+  temperature: 4.0         # T ∈ [2, 20]; soft target sharpness
+  alpha: 0.5               # CE weight (1-alpha = KD weight)
+  adaptive: false          # Entropy-based adaptive weighting (optional ablation)
+
+# ── Edge Deployment ───────────────────────────────────────────────────────────
+edge_deployment:
+  quantize: true
+  quantization_type: "int8"  # int8 | fp32
+  calibration_size: 500      # Images for PTQ calibration
+  export_formats: ["tflite"]
+  benchmark_runs: 100
+  benchmark_threads: 4
+  target_latency_ms: 250
+
+# ── Results ───────────────────────────────────────────────────────────────────
+results:
+  root: "./results"
+  save_best_model: true
+  save_latest_every_n_rounds: 10
