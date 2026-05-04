@@ -22,7 +22,7 @@ data:
   plantvillage_val_ratio:   0.2
   plantvillage_test_ratio:  0.2
   plantdoc_val_ratio:       0.2   # 20% of PlantDoc train → val
-  num_classes: 37
+  num_classes: 36
   seed: 42
   # Image settings
   input_size: [224, 224]
@@ -46,12 +46,12 @@ models:
   teacher:
     name: "vit_base"                     # vit_base | efficientnet_b3
     timm_name: "vit_base_patch16_224"
-    num_classes: 37
+    num_classes: 36
     pretrained: true
     freeze_backbone: false
   student:
     name: "mobilenetv3_small"            # mobilenetv3_small | mobilenetv3_large
-    num_classes: 37
+    num_classes: 36
     pretrained: true
     freeze_backbone: false
 
