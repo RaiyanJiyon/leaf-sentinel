@@ -1,3 +1,50 @@
-plantvillage dataset
-platdoc dataset
-.venv
+# ── Full datasets (too large for git) ────────────────────────────────────────
+data/plantvillage dataset/
+data/platdoc dataset/
+
+# ── Experiment results ────────────────────────────────────────────────────────
+results/
+!results/.gitkeep
+
+# ── Model artifacts ───────────────────────────────────────────────────────────
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tflite
+*.pb
+
+# ── Sample subset placeholder (keep structure, ignore actual images) ──────────
+data/sample_subset/*/
+!data/sample_subset/.gitkeep
+
+# ── Python cache & build ─────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── OS artefacts ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/settings.json
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.log
+*.tmp
