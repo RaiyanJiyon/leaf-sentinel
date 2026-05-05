@@ -1,7 +1,7 @@
 # ── Environment ──────────────────────────────────────────────────────────────
 environment:
-  is_cloud: false          # Set true on Kaggle/Colab
-  device: "cpu"            # "cuda" on cloud
+  is_cloud: true          # Set true on Kaggle/Colab
+  device: "cuda"            # "cuda" on cloud
   num_workers: 4
   seed: 42
 
@@ -12,8 +12,8 @@ data:
   local_sample_plantdoc:     "./data/sample_subset/plantdoc"
   # Full datasets (Kaggle cloud)
   kaggle_plantvillage_path: "/kaggle/input/datasets/abdallahalidev/plantvillage-dataset/color"
-  kaggle_plantdoc_train:    "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset/train"
-  kaggle_plantdoc_test:     "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset/test"
+  kaggle_plantdoc_train:    "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset"
+  kaggle_plantdoc_test:     "/kaggle/input/datasets/nirmalsankalana/plantdoc-dataset"
   # Full datasets (Colab fallback)
   colab_plantvillage_path:  "/content/drive/MyDrive/datasets/plantvillage/color"
   colab_plantdoc_path:      "/content/drive/MyDrive/datasets/plantdoc"

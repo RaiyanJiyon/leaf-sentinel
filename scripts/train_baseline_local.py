@@ -190,7 +190,7 @@ def main():
     lr          = fl_cfg["learning_rate"]
     momentum    = fl_cfg.get("momentum", 0.9)
     alpha       = fl_cfg.get("alpha", 0.1)
-    num_classes = cfg["models"]["num_classes"]
+    num_classes = cfg["models"]["student"]["num_classes"]
     num_epochs  = args.epochs
 
     test_loader = make_dataloader(test_dataset, batch_size=batch_size, shuffle=False,
