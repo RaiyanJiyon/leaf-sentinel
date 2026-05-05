@@ -111,12 +111,19 @@ def _train_model(
     model_name,
     teacher=None,
     kd_loss_fn=None,
+    start_epoch: int = 1,
 ):
     """Full training loop with best-val-acc checkpointing."""
     best_val_acc = 0.0
     best_path = ckpt_dir / f"{model_name}_best.pt"
 
-    for epoch in range(1, num_epochs + 1):
+    # Advance scheduler to match the resumed epoch so LR is correct.
+    if start_epoch > 1:
+        for _ in range(start_epoch - 1):
+            scheduler.step()
+        logger.info("[%s] Resuming from epoch %d/%d", model_name, start_epoch, num_epochs)
+
+    for epoch in range(start_epoch, num_epochs + 1):
         t0 = time.time()
         train_loss, train_acc = _train_one_epoch(
             model, train_loader, optimizer, device, teacher, kd_loss_fn
@@ -152,9 +159,17 @@ def main():
     parser = argparse.ArgumentParser(description="Centralized training baseline")
     parser.add_argument("--config", default="config/config.yaml")
     parser.add_argument("--epochs_teacher", type=int, default=None,
-                        help="Override teacher training epochs (default: from config)")
+                        help="Override teacher training epochs (default: 100)")
     parser.add_argument("--epochs_student", type=int, default=None,
-                        help="Override student training epochs (default: from config)")
+                        help="Override student training epochs (default: 100)")
+    parser.add_argument("--resume_teacher", default=None,
+                        help="Path to teacher_best.pt to resume teacher training from")
+    parser.add_argument("--start_epoch_teacher", type=int, default=1,
+                        help="Epoch to resume teacher training from (default: 1)")
+    parser.add_argument("--resume_student", default=None,
+                        help="Path to student_best.pt to resume student training from")
+    parser.add_argument("--start_epoch_student", type=int, default=1,
+                        help="Epoch to resume student training from (default: 1)")
     parser.add_argument("--results_name", default="centralized")
     args = parser.parse_args()
 
@@ -218,7 +233,12 @@ def main():
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     # --- Train teacher ---
-    logger.info("=== Training teacher (%d epochs) ===", epochs_teacher)
+    if args.resume_teacher:
+        resume_path = Path(args.resume_teacher)
+        logger.info("Resuming teacher from: %s (epoch %d)", resume_path, args.start_epoch_teacher)
+        teacher.load_state_dict(torch.load(resume_path, map_location=device, weights_only=True))
+
+    logger.info("=== Training teacher (epochs %d-%d) ===", args.start_epoch_teacher, epochs_teacher)
     t_optimizer = torch.optim.SGD(teacher.parameters(), lr=lr, momentum=momentum, weight_decay=1e-4)
     t_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(t_optimizer, T_max=epochs_teacher)
     t0 = time.time()
@@ -226,6 +246,7 @@ def main():
         teacher, train_loader, val_loader,
         t_optimizer, t_scheduler, epochs_teacher, device,
         ckpt_dir, "teacher",
+        start_epoch=args.start_epoch_teacher,
     )
     torch.save(teacher.state_dict(), ckpt_dir / "model_teacher.pt")
     logger.info("Teacher training done in %s | best_val_acc=%.4f", format_duration(time.time() - t0), best_teacher_val)
@@ -240,6 +261,11 @@ def main():
     for p in teacher.parameters():
         p.requires_grad_(False)
 
+    if args.resume_student:
+        resume_path = Path(args.resume_student)
+        logger.info("Resuming student from: %s (epoch %d)", resume_path, args.start_epoch_student)
+        student.load_state_dict(torch.load(resume_path, map_location=device, weights_only=True))
+
     s_optimizer = torch.optim.SGD(student.parameters(), lr=lr, momentum=momentum, weight_decay=1e-4)
     s_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(s_optimizer, T_max=epochs_student)
     t0 = time.time()
@@ -248,6 +274,7 @@ def main():
         s_optimizer, s_scheduler, epochs_student, device,
         ckpt_dir, "student",
         teacher=teacher, kd_loss_fn=kd_loss,
+        start_epoch=args.start_epoch_student,
     )
     torch.save(student.state_dict(), ckpt_dir / "model_student.pt")
     logger.info("Student training done in %s | best_val_acc=%.4f", format_duration(time.time() - t0), best_student_val)
