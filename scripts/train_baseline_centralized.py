@@ -170,6 +170,8 @@ def main():
                         help="Path to student_best.pt to resume student training from")
     parser.add_argument("--start_epoch_student", type=int, default=1,
                         help="Epoch to resume student training from (default: 1)")
+    parser.add_argument("--skip_teacher", action="store_true",
+                        help="Skip teacher training entirely (requires --resume_teacher to load teacher weights)")
     parser.add_argument("--results_name", default="centralized")
     args = parser.parse_args()
 
@@ -238,18 +240,22 @@ def main():
         logger.info("Resuming teacher from: %s (epoch %d)", resume_path, args.start_epoch_teacher)
         teacher.load_state_dict(torch.load(resume_path, map_location=device, weights_only=True))
 
-    logger.info("=== Training teacher (epochs %d-%d) ===", args.start_epoch_teacher, epochs_teacher)
-    t_optimizer = torch.optim.SGD(teacher.parameters(), lr=lr, momentum=momentum, weight_decay=1e-4)
-    t_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(t_optimizer, T_max=epochs_teacher)
-    t0 = time.time()
-    best_teacher_val = _train_model(
-        teacher, train_loader, val_loader,
-        t_optimizer, t_scheduler, epochs_teacher, device,
-        ckpt_dir, "teacher",
-        start_epoch=args.start_epoch_teacher,
-    )
-    torch.save(teacher.state_dict(), ckpt_dir / "model_teacher.pt")
-    logger.info("Teacher training done in %s | best_val_acc=%.4f", format_duration(time.time() - t0), best_teacher_val)
+    if args.skip_teacher:
+        logger.info("=== Skipping teacher training (--skip_teacher) ===")
+        best_teacher_val = float("nan")
+    else:
+        logger.info("=== Training teacher (epochs %d-%d) ===", args.start_epoch_teacher, epochs_teacher)
+        t_optimizer = torch.optim.SGD(teacher.parameters(), lr=lr, momentum=momentum, weight_decay=1e-4)
+        t_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(t_optimizer, T_max=epochs_teacher)
+        t0 = time.time()
+        best_teacher_val = _train_model(
+            teacher, train_loader, val_loader,
+            t_optimizer, t_scheduler, epochs_teacher, device,
+            ckpt_dir, "teacher",
+            start_epoch=args.start_epoch_teacher,
+        )
+        torch.save(teacher.state_dict(), ckpt_dir / "model_teacher.pt")
+        logger.info("Teacher training done in %s | best_val_acc=%.4f", format_duration(time.time() - t0), best_teacher_val)
 
     # --- Train student via KD ---
     logger.info("=== Training student via KD (%d epochs) ===", epochs_student)
