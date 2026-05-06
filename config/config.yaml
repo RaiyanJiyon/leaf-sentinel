@@ -2,7 +2,7 @@
 environment:
   is_cloud: true          # Set true on Kaggle/Colab
   device: "cuda"            # "cuda" on cloud
-  num_workers: 4
+  num_workers: 2            # Colab supports max 2; Kaggle T4 is fine with 2
   seed: 42
 
 # ── Data paths ───────────────────────────────────────────────────────────────
