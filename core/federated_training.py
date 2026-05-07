@@ -207,6 +207,7 @@ class FederatedTrainer:
             with torch.no_grad():
                 for batch in loader:
                     x, y, _ = batch
+                    x = x.to(self.device)
                     logits = model(x)
                     preds = logits.argmax(dim=1)
                     all_preds.extend(preds.tolist())
