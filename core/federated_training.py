@@ -190,6 +190,7 @@ class FederatedTrainer:
         """
         model = self.server.global_model
         model.eval()
+        device = next(model.parameters()).device
         results = {}
 
         for split_name, loader in [
@@ -207,7 +208,7 @@ class FederatedTrainer:
             with torch.no_grad():
                 for batch in loader:
                     x, y, _ = batch
-                    x = x.to(self.device)
+                    x = x.to(device)
                     logits = model(x)
                     preds = logits.argmax(dim=1)
                     all_preds.extend(preds.tolist())
