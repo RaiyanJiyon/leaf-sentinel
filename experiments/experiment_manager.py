@@ -59,6 +59,12 @@ class ExperimentRunner:
         fl["num_rounds"]      = exp.num_rounds
         fl["local_epochs"]    = exp.local_epochs
 
+        # Propagate KD flags into the knowledge_distillation section,
+        # which is what FederatedClient actually reads at runtime.
+        kd = cfg.setdefault("knowledge_distillation", {})
+        kd["enabled"]  = exp.use_kd
+        kd["adaptive"] = exp.use_adaptive_kd
+
         set_seeds(exp.seed)
 
         results_dir = create_results_dir(self._results_root, exp.name)
