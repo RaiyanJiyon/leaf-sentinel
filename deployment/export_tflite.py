@@ -74,11 +74,23 @@ class TFLiteExporter:
         tf_saved_dir = self.output_dir / "tf_saved_fp32"
         tflite_out   = self.output_dir / "student_fp32.tflite"
 
-        logger.info("Step 1/2 — ONNX → TensorFlow SavedModel: %s", tf_saved_dir)
-        self._onnx_to_tf(onnx_path, tf_saved_dir)
+        logger.info("Step 1/2 — ONNX → TensorFlow SavedModel (or direct TFLite): %s", tf_saved_dir)
+        self._onnx_to_tf(onnx_path, tf_saved_dir, request_int8=False)
 
-        logger.info("Step 2/2 — TF SavedModel → TFLite FP32: %s", tflite_out)
-        self._tf_to_tflite_fp32(tf_saved_dir, tflite_out)
+        if not (tf_saved_dir / "saved_model.pb").exists():
+            # onnx2tf used flatbuffer_direct path — TFLite files written directly
+            candidates = sorted(tf_saved_dir.glob("*_float32.tflite"))
+            if candidates:
+                import shutil
+                shutil.copy2(str(candidates[0]), str(tflite_out))
+                logger.info("FP32 TFLite: using onnx2tf direct output (%s)", candidates[0].name)
+            else:
+                raise FileNotFoundError(
+                    f"onnx2tf produced no SavedModel and no float32 TFLite in {tf_saved_dir}"
+                )
+        else:
+            logger.info("Step 2/2 — TF SavedModel → TFLite FP32: %s", tflite_out)
+            self._tf_to_tflite_fp32(tf_saved_dir, tflite_out)
 
         size_mb = tflite_out.stat().st_size / 1e6
         logger.info("FP32 TFLite export done | %.2f MB → %s", size_mb, tflite_out)
@@ -120,19 +132,44 @@ class TFLiteExporter:
 
         if tf_saved_dir is None:
             tf_saved_dir = self.output_dir / "tf_saved_int8"
-            logger.info("Step 1/3 — ONNX → TensorFlow SavedModel: %s", tf_saved_dir)
-            self._onnx_to_tf(onnx_path, tf_saved_dir)
+            logger.info("Step 1/3 — ONNX → TensorFlow SavedModel (or direct TFLite): %s", tf_saved_dir)
+            self._onnx_to_tf(onnx_path, tf_saved_dir, request_int8=True)
         else:
             tf_saved_dir = Path(tf_saved_dir)
             logger.info("Reusing existing TF SavedModel: %s", tf_saved_dir)
 
         tflite_out = self.output_dir / "student_int8.tflite"
 
-        logger.info("Step 2/3 — Building representative calibration dataset (%d samples)", self.calibration_size)
-        rep_gen = self._make_representative_dataset(calibration_loader)
-
-        logger.info("Step 3/3 — TF SavedModel → INT8 TFLite: %s", tflite_out)
-        self._tf_to_tflite_int8(tf_saved_dir, tflite_out, rep_gen)
+        if not (tf_saved_dir / "saved_model.pb").exists():
+            # onnx2tf used flatbuffer_direct path — look for INT8 TFLite it produced
+            import shutil
+            int8_patterns = ["*_dynamic_range_quant.tflite", "*_integer_quant.tflite", "*_int8.tflite"]
+            found = False
+            for pattern in int8_patterns:
+                candidates = sorted(tf_saved_dir.glob(pattern))
+                if candidates:
+                    shutil.copy2(str(candidates[0]), str(tflite_out))
+                    logger.info("INT8 TFLite: using onnx2tf direct output (%s)", candidates[0].name)
+                    found = True
+                    break
+            if not found:
+                # Fallback: onnx2tf didn't produce INT8 — use float32 as placeholder
+                fp32_candidates = sorted(tf_saved_dir.glob("*_float32.tflite"))
+                if fp32_candidates:
+                    shutil.copy2(str(fp32_candidates[0]), str(tflite_out))
+                    logger.warning(
+                        "INT8 TFLite not available from onnx2tf flatbuffer_direct path; "
+                        "using float32 output as fallback (not truly quantized)."
+                    )
+                else:
+                    raise FileNotFoundError(
+                        f"onnx2tf produced no SavedModel and no TFLite files in {tf_saved_dir}"
+                    )
+        else:
+            logger.info("Step 2/3 — Building representative calibration dataset (%d samples)", self.calibration_size)
+            rep_gen = self._make_representative_dataset(calibration_loader)
+            logger.info("Step 3/3 — TF SavedModel → INT8 TFLite: %s", tflite_out)
+            self._tf_to_tflite_int8(tf_saved_dir, tflite_out, rep_gen)
 
         size_mb = tflite_out.stat().st_size / 1e6
         logger.info("INT8 TFLite export done | %.2f MB → %s", size_mb, tflite_out)
@@ -142,8 +179,13 @@ class TFLiteExporter:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _onnx_to_tf(self, onnx_path: Path, output_dir: Path) -> None:
-        """Convert ONNX model to TensorFlow SavedModel using onnx2tf."""
+    def _onnx_to_tf(self, onnx_path: Path, output_dir: Path, request_int8: bool = False) -> None:
+        """Convert ONNX model to TensorFlow SavedModel (or direct TFLite) using onnx2tf.
+
+        Newer onnx2tf versions may use a flatbuffer_direct fast path that writes
+        TFLite files directly without producing a saved_model.pb.  Callers should
+        check whether ``output_dir / 'saved_model.pb'`` exists after this call.
+        """
         try:
             import onnx2tf
         except ImportError as exc:
@@ -164,9 +206,8 @@ class TFLiteExporter:
         )
         if "verbosity" in _sig.parameters:
             _kwargs["verbosity"] = "warning"
-        elif "output_signaturedefs" in _sig.parameters:
-            # older onnx2tf API (< 1.17) uses different kwarg names
-            pass
+        if request_int8 and "output_dynamic_range_quant_tflite" in _sig.parameters:
+            _kwargs["output_dynamic_range_quant_tflite"] = True
         onnx2tf.convert(**_kwargs)
 
     def _tf_to_tflite_fp32(self, saved_model_dir: Path, out_path: Path) -> None:
