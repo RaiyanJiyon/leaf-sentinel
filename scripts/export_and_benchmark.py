@@ -232,7 +232,7 @@ def main(argv=None) -> None:
     # ── Setup ──────────────────────────────────────────────────────────
     output_dir = args.output.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    setup_root_logger(output_dir, level=logging.INFO)
+    setup_root_logger(output_dir, level="INFO")
 
     cfg = load_config(str(args.config))
     edge_cfg = cfg.get("edge_deployment", {})
