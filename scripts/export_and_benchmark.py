@@ -129,7 +129,7 @@ def load_student(checkpoint: Path, cfg: dict):
 
     device = "cpu"  # export always on CPU
     student = get_student(cfg, device)
-    ModelCheckpoint.load_for_inference(student, checkpoint, map_location=device)
+    ModelCheckpoint.load_for_inference(checkpoint, student, device=device)
     student.eval()
     logger.info("Student loaded from %s", checkpoint)
     return student
