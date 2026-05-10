@@ -134,7 +134,13 @@ class ModelCheckpoint:
             raise FileNotFoundError(f"Checkpoint not found: {filepath}")
 
         ckpt = torch.load(filepath, map_location=device, weights_only=False)
-        model.load_state_dict(ckpt["state_dict"])
+        # Federated training saves raw state_dict directly; centralized training
+        # wraps it in a dict under "state_dict".
+        if isinstance(ckpt, dict) and "state_dict" in ckpt:
+            state_dict = ckpt["state_dict"]
+        else:
+            state_dict = ckpt
+        model.load_state_dict(state_dict)
         model.eval()
         logger.info("Model loaded for inference from %s", filepath)
 
