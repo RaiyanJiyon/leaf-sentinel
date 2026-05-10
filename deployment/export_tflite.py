@@ -153,20 +153,14 @@ class TFLiteExporter:
                     found = True
                     break
             if not found:
-                # Prefer float16 (genuine 2x compression) over float32 as fallback
-                fp16_candidates = sorted(tf_saved_dir.glob("*_float16.tflite"))
+                # float16 TFLite crashes TFLite CPU runtime (unsupported dtype).
+                # Fall back to float32 which is always CPU-runnable.
                 fp32_candidates = sorted(tf_saved_dir.glob("*_float32.tflite"))
-                if fp16_candidates:
-                    shutil.copy2(str(fp16_candidates[0]), str(tflite_out))
-                    logger.warning(
-                        "True INT8 TFLite not available from onnx2tf flatbuffer_direct path; "
-                        "using float16 output as fallback (~3 MB, genuinely compressed)."
-                    )
-                elif fp32_candidates:
+                if fp32_candidates:
                     shutil.copy2(str(fp32_candidates[0]), str(tflite_out))
                     logger.warning(
                         "INT8/float16 TFLite not available from onnx2tf flatbuffer_direct path; "
-                        "using float32 output as fallback (not compressed)."
+                        "using float32 output as fallback."
                     )
                 else:
                     raise FileNotFoundError(
@@ -320,10 +314,14 @@ class TFLiteExporter:
         Returns:
             Dict with keys "fp32" and "int8" → Path objects.
         """
-        onnx_path   = Path(onnx_path)
+        onnx_path    = Path(onnx_path)
         tf_saved_dir = self.output_dir / "tf_saved_fp32"
 
         fp32_path = self.export_fp32(onnx_path)
-        int8_path = self.export_int8(onnx_path, calibration_loader, tf_saved_dir=tf_saved_dir)
+        # If onnx2tf used flatbuffer_direct (no saved_model.pb), reusing the
+        # fp32 dir has no SavedModel to quantise from.  Pass None so
+        # export_int8 runs onnx2tf again in a dedicated dir with INT8 flags.
+        reuse_dir = tf_saved_dir if (tf_saved_dir / "saved_model.pb").exists() else None
+        int8_path = self.export_int8(onnx_path, calibration_loader, tf_saved_dir=reuse_dir)
 
         return {"fp32": fp32_path, "int8": int8_path}
