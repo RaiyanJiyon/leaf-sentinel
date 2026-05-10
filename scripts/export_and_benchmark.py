@@ -303,12 +303,12 @@ def main(argv=None) -> None:
                 size = get_model_file_size_mb(path)
                 report["model_sizes_mb"][f"tflite_{fmt}"] = size
                 logger.info("TFLite %s: %.2f MB", fmt, size)
-        except ImportError as exc:
+        except (ImportError, Exception) as exc:
             logger.warning(
-                "[4/5] TFLite conversion skipped — TF/onnx2tf not installed.\n"
-                "  %s\n"
+                "[4/5] TFLite conversion failed: %s: %s\n"
                 "  To run TFLite conversion, install on a TF-capable machine:\n"
-                "    pip install tensorflow onnx2tf", exc
+                "    pip install tensorflow onnx2tf",
+                type(exc).__name__, exc
             )
     else:
         logger.info("[4/5] TFLite conversion skipped (--skip-tflite)")

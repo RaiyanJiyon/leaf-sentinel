@@ -154,12 +154,19 @@ class TFLiteExporter:
             ) from exc
 
         output_dir.mkdir(parents=True, exist_ok=True)
-        onnx2tf.convert(
+        import inspect
+        _sig = inspect.signature(onnx2tf.convert)
+        _kwargs = dict(
             input_onnx_file_path=str(onnx_path),
             output_folder_path=str(output_dir),
             not_use_onnxsim=False,
-            verbosity="warning",
         )
+        if "verbosity" in _sig.parameters:
+            _kwargs["verbosity"] = "warning"
+        elif "output_signaturedefs" in _sig.parameters:
+            # older onnx2tf API (< 1.17) uses different kwarg names
+            pass
+        onnx2tf.convert(**_kwargs)
 
     def _tf_to_tflite_fp32(self, saved_model_dir: Path, out_path: Path) -> None:
         """Convert TF SavedModel → FP32 TFLite."""
