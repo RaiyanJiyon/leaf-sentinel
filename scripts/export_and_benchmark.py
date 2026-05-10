@@ -115,6 +115,10 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--opset", type=int, default=17,
         help="ONNX opset version (17 = legacy TorchScript exporter default).",
     )
+    p.add_argument(
+        "--data-root", type=Path, default=None,
+        help="Override path to PlantVillage dataset root used for TFLite INT8 calibration.",
+    )
     return p.parse_args(argv)
 
 
@@ -287,7 +291,11 @@ def main(argv=None) -> None:
     tflite_paths: dict = {}
     if not args.skip_tflite:
         logger.info("\n[4/5] TFLite Conversion (ONNX → TF → TFLite FP32 + INT8)")
-        plantvillage_root = Path(cfg["data"]["local_sample_plantvillage"])
+        plantvillage_root = (
+            args.data_root
+            if args.data_root is not None
+            else Path(cfg["data"]["local_sample_plantvillage"])
+        )
         try:
             tflite_result = step_tflite(onnx_path, cfg, output_dir, student, plantvillage_root)
             tflite_paths  = tflite_result
