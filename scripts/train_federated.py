@@ -83,8 +83,13 @@ def apply_overrides(cfg: dict, args) -> dict:
     if args.lr            is not None: fl["learning_rate"]  = args.lr
 
     if args.iid         is not None: fl["iid_mode"]          = args.iid
-    if args.use_kd      is not None: fl["use_kd"]            = args.use_kd
-    if args.use_adaptive_kd is not None: fl["use_adaptive_kd"] = args.use_adaptive_kd
+    if args.use_kd is not None:
+        fl["use_kd"] = args.use_kd
+        # FederatedClient reads kd["enabled"], not fl["use_kd"], so propagate here.
+        cfg.setdefault("knowledge_distillation", {})["enabled"] = args.use_kd
+    if args.use_adaptive_kd is not None:
+        fl["use_adaptive_kd"] = args.use_adaptive_kd
+        cfg.setdefault("knowledge_distillation", {})["adaptive"] = args.use_adaptive_kd
 
     if args.results_root is not None:
         cfg.setdefault("results", {})["root"] = args.results_root
