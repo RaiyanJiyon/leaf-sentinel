@@ -153,13 +153,20 @@ class TFLiteExporter:
                     found = True
                     break
             if not found:
-                # Fallback: onnx2tf didn't produce INT8 — use float32 as placeholder
+                # Prefer float16 (genuine 2x compression) over float32 as fallback
+                fp16_candidates = sorted(tf_saved_dir.glob("*_float16.tflite"))
                 fp32_candidates = sorted(tf_saved_dir.glob("*_float32.tflite"))
-                if fp32_candidates:
+                if fp16_candidates:
+                    shutil.copy2(str(fp16_candidates[0]), str(tflite_out))
+                    logger.warning(
+                        "True INT8 TFLite not available from onnx2tf flatbuffer_direct path; "
+                        "using float16 output as fallback (~3 MB, genuinely compressed)."
+                    )
+                elif fp32_candidates:
                     shutil.copy2(str(fp32_candidates[0]), str(tflite_out))
                     logger.warning(
-                        "INT8 TFLite not available from onnx2tf flatbuffer_direct path; "
-                        "using float32 output as fallback (not truly quantized)."
+                        "INT8/float16 TFLite not available from onnx2tf flatbuffer_direct path; "
+                        "using float32 output as fallback (not compressed)."
                     )
                 else:
                     raise FileNotFoundError(
