@@ -148,9 +148,10 @@ class TFLiteExporter:
             import onnx2tf
         except ImportError as exc:
             raise ImportError(
-                "onnx2tf is required for ONNX → TF conversion.\n"
-                "Install it with: pip install onnx2tf\n"
-                "Also requires: pip install tensorflow"
+                f"onnx2tf is required for ONNX → TF conversion.\n"
+                f"Install it with: pip install onnx2tf\n"
+                f"Also requires: pip install tensorflow\n"
+                f"Original import error: {exc}"
             ) from exc
 
         output_dir.mkdir(parents=True, exist_ok=True)
