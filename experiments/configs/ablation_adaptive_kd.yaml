@@ -1,0 +1,15 @@
+experiment:
+  name: "ablation_adaptive_kd"
+  notes: "Ablation: FedAvg non-IID + Adaptive entropy-weighted KD"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: true
+  temperature: 4.0
+  alpha: 0.5
+  adaptive: true         # Uses AdaptiveKDLoss (entropy-weighted)

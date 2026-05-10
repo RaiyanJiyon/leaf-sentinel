@@ -1,0 +1,13 @@
+experiment:
+  name: "fedavg_iid_nokd"
+  notes: "FedAvg IID – no KD (reference IID ceiling)"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: true
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: false
+  adaptive: false

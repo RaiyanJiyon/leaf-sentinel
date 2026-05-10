@@ -1,0 +1,15 @@
+experiment:
+  name: "ablation_iid_vs_noniid_fedavg"
+  notes: "Ablation: FedAvg IID vs non-IID comparison with KD enabled"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false        # Set true to run the IID variant
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: true
+  temperature: 4.0
+  alpha: 0.5
+  adaptive: false

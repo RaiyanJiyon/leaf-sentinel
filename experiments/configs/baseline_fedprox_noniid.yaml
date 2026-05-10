@@ -1,0 +1,14 @@
+experiment:
+  name: "fedprox_noniid_nokd"
+  notes: "FedProx non-IID Dirichlet(0.1) – no KD"
+
+federated_learning:
+  algorithm: "fedprox"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+  fedprox_mu: 0.01
+
+knowledge_distillation:
+  enabled: false
+  adaptive: false

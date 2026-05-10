@@ -1,0 +1,15 @@
+experiment:
+  name: "ablation_kd_temperature_T16"
+  notes: "Ablation: KD temperature T=16 (very soft targets)"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: true
+  temperature: 16.0
+  alpha: 0.5
+  adaptive: false

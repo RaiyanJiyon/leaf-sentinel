@@ -1,0 +1,15 @@
+experiment:
+  name: "fedavg_noniid_kd"
+  notes: "FedAvg non-IID Dirichlet(0.1) + KD (standard Hinton, T=4, alpha=0.5)"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: true
+  temperature: 4.0
+  alpha: 0.5
+  adaptive: false

@@ -1,0 +1,15 @@
+experiment:
+  name: "ablation_kd_temperature_T2"
+  notes: "Ablation: KD temperature T=2 (low temperature – harder targets)"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: true
+  temperature: 2.0
+  alpha: 0.5
+  adaptive: false

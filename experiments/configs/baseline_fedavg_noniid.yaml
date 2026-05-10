@@ -1,0 +1,13 @@
+experiment:
+  name: "fedavg_noniid_nokd"
+  notes: "FedAvg non-IID Dirichlet(0.1) – no KD (non-IID baseline)"
+
+federated_learning:
+  algorithm: "fedavg"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+
+knowledge_distillation:
+  enabled: false
+  adaptive: false

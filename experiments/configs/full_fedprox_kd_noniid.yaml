@@ -1,0 +1,16 @@
+experiment:
+  name: "fedprox_noniid_kd"
+  notes: "Full method: FedProx + KD, non-IID Dirichlet(0.1)"
+
+federated_learning:
+  algorithm: "fedprox"
+  iid_mode: false
+  num_rounds: 100
+  local_epochs: 5
+  fedprox_mu: 0.01
+
+knowledge_distillation:
+  enabled: true
+  temperature: 4.0
+  alpha: 0.5
+  adaptive: false
