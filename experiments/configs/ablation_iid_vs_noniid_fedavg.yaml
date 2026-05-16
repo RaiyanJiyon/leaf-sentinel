@@ -4,7 +4,8 @@ experiment:
 
 federated_learning:
   algorithm: "fedavg"
-  iid_mode: false        # Set true to run the IID variant
+  iid_mode: false
+  use_kd: true
   num_rounds: 100
   local_epochs: 5
 
