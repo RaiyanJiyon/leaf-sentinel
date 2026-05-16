@@ -28,6 +28,8 @@ import sys
 import time
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config.config_loader import load_config, save_config
@@ -39,6 +41,16 @@ from utils.results_manager import create_results_dir, save_json
 logger = get_logger(__name__)
 
 
+def _deep_merge(base: dict, override: dict) -> dict:
+    """Recursively merge *override* into *base* (in-place) and return base."""
+    for key, val in override.items():
+        if key in base and isinstance(base[key], dict) and isinstance(val, dict):
+            _deep_merge(base[key], val)
+        else:
+            base[key] = val
+    return base
+
+
 def _str_to_bool(v: str) -> bool:
     return v.lower() in ("1", "true", "yes", "y")
 
@@ -46,7 +58,9 @@ def _str_to_bool(v: str) -> bool:
 def parse_args():
     p = argparse.ArgumentParser(description="Federated training runner")
     p.add_argument("--config", default="config/config.yaml",
-                   help="Path to config.yaml")
+                   help="Path to base config.yaml")
+    p.add_argument("--experiment-config", dest="experiment_config", default=None,
+                   help="Path to an ablation/experiment YAML to overlay on base config")
     p.add_argument("--algorithm", choices=["fedavg", "fedprox"], default=None,
                    help="Aggregation algorithm (overrides config)")
     p.add_argument("--iid", type=_str_to_bool, default=None,
@@ -100,6 +114,17 @@ def apply_overrides(cfg: dict, args) -> dict:
 def main():
     args = parse_args()
     cfg  = load_config(args.config)
+
+    # Overlay ablation / experiment config if provided
+    if args.experiment_config:
+        exp_path = Path(args.experiment_config)
+        if not exp_path.exists():
+            raise FileNotFoundError(f"Experiment config not found: {exp_path}")
+        with exp_path.open() as f:
+            exp_cfg = yaml.safe_load(f) or {}
+        _deep_merge(cfg, exp_cfg)
+        logger.info("Loaded experiment config overlay: %s", exp_path)
+
     cfg  = apply_overrides(cfg, args)
 
     seed   = cfg.get("environment", {}).get("seed", 42)
