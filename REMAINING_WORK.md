@@ -2,7 +2,7 @@
 
 > **Generated:** May 18, 2026
 > **Based on:** `IMPLEMENTATION_PHASES.md` audit against actual codebase & results
-> **Status:** Phases 0 / 2 / 3 / 4 / 8 are fully complete. All other phases have gaps documented below.
+> **Status:** Steps 1 & 2 complete. Phases 0 / 2 / 3 / 4 / 8 are fully complete. All other phases have gaps documented below.
 
 ---
 
@@ -21,7 +21,8 @@
 | 8 | Visualization | ✅ Complete | — |
 | 9 | Deployment | ⚠️ Gap | `README_DEPLOYMENT.md` missing |
 | 10 | Optional Ablations | ⚠️ Partial | Notebooks & pruning not created |
-| — | Unit Tests | ❌ None | All 9 test files missing |
+| — | Unit Tests | ✅ Complete | 177 passed, 7 skipped |
+| — | Step 2: Source F1 + Summary Table | ✅ Complete | All 7 evals done, summary table regenerated |
 
 ---
 
