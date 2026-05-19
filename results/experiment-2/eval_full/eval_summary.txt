@@ -1,0 +1,29 @@
+Checkpoint : results/experiment-2/fedavg_noniid_nokd_2026-05-08_05-54-39/checkpoints/best_model.pt
+
+Source (PlantVillage val)
+  Accuracy  : 0.9204
+  Macro F1  : 0.8366
+  Samples   : 9479
+
+Target (PlantDoc test)
+  Accuracy  : 0.1944
+  Macro F1  : 0.1243
+  Samples   : 252
+
+Domain Gap
+  Δ Accuracy: 0.7259
+  Δ F1      : 0.7123
+
+Top-5 target classes by F1:
+  Peach___healthy                                    0.5000
+  Corn_(maize)___Northern_Leaf_Blight                0.4375
+  Grape___healthy                                    0.4167
+  Pepper,_bell___healthy                             0.4000
+  Squash___Powdery_mildew                            0.4000
+
+Bottom-5 target classes by F1:
+  Apple___Apple_scab                                 0.0000
+  Apple___Black_rot                                  0.0000
+  Apple___Cedar_apple_rust                           0.0000
+  Cherry_(including_sour)___Powdery_mildew           0.0000
+  Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot 0.0000

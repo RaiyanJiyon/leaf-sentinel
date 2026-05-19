@@ -1,0 +1,57 @@
+{
+  "best_target_f1_method": "FedAvg IID (no KD)",
+  "best_target_f1": 0.142679,
+  "worst_target_f1_method": "FedProx non-IID + KD",
+  "worst_target_f1": 0.089904,
+  "smallest_gap_method": "FedProx non-IID + KD",
+  "smallest_gap_f1": 0.636259,
+  "largest_gap_method": "Centralized (no FL)",
+  "largest_gap_f1": 0.867396,
+  "mean_source_f1": 0.869194,
+  "mean_target_f1": 0.116719,
+  "mean_gap_f1": 0.752475,
+  "per_method": [
+    {
+      "method": "Centralized (no FL)",
+      "source_macro_f1": 0.9964356779178937,
+      "target_macro_f1": 0.12903982165886546,
+      "domain_gap_f1": 0.867396
+    },
+    {
+      "method": "FedAvg IID (no KD)",
+      "source_macro_f1": 0.9849218573361617,
+      "target_macro_f1": 0.1426793127341847,
+      "domain_gap_f1": 0.842243
+    },
+    {
+      "method": "FedAvg non-IID (no KD)",
+      "source_macro_f1": 0.8366163063887561,
+      "target_macro_f1": 0.1243217439588923,
+      "domain_gap_f1": 0.712295
+    },
+    {
+      "method": "FedProx non-IID (no KD)",
+      "source_macro_f1": 0.8245451213135108,
+      "target_macro_f1": 0.11178355948429311,
+      "domain_gap_f1": 0.712762
+    },
+    {
+      "method": "FedAvg IID + KD",
+      "source_macro_f1": 0.97460166572264,
+      "target_macro_f1": 0.12312886106745756,
+      "domain_gap_f1": 0.851473
+    },
+    {
+      "method": "FedAvg non-IID + KD",
+      "source_macro_f1": 0.7410758776201871,
+      "target_macro_f1": 0.09617662297259999,
+      "domain_gap_f1": 0.644899
+    },
+    {
+      "method": "FedProx non-IID + KD",
+      "source_macro_f1": 0.7261629662975825,
+      "target_macro_f1": 0.08990352970616128,
+      "domain_gap_f1": 0.636259
+    }
+  ]
+}
