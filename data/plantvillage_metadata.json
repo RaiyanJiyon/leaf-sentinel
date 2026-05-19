@@ -80,9 +80,9 @@
     "Tomato___healthy": 1591
   },
   "excluded_classes": [
-    "Orange___Haunglongbing_(Citrus_greening)",
-    "Tomato___Target_Spot"
+    "Tomato___Target_Spot",
+    "Orange___Haunglongbing_(Citrus_greening)"
   ],
   "seed": 42,
-  "generated_at": "2026-05-19T05:49:57.290946"
+  "generated_at": "2026-05-19T09:50:17.306585"
 }
