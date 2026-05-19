@@ -106,8 +106,10 @@ def _load_eval_metrics(exp_dir: Path, run_dir: Path) -> dict | None:
     """Look for metrics.json from evaluate_model.py output."""
     # Common locations: eval_<run_name>/ or eval/ inside the experiment dir
     for candidate in [
+        exp_dir / "eval_full" / "metrics.json",
         exp_dir / f"eval_{run_dir.name}" / "metrics.json",
         exp_dir / "eval" / "metrics.json",
+        run_dir / "eval_full" / "metrics.json",
         run_dir / "eval" / "metrics.json",
     ]:
         data = _load_json(candidate)
@@ -198,7 +200,10 @@ def _load_centralized(results_root: Path, student_size_mb: float) -> dict | None
     fm_path = run_dir / "final_metrics.json"
     data = _load_json(fm_path)
 
-    eval_metrics = _load_json(run_dir / "eval" / "metrics.json")
+    eval_metrics = (_load_json(run_dir / "eval_full" / "metrics.json")
+                    or _load_json(run_dir / "eval" / "metrics.json")
+                    or _load_json(results_root / "centralized" / "eval_full" / "metrics.json")
+                    or _load_json(results_root / "centralized" / "eval" / "metrics.json"))
 
     row: dict = {
         "method":              "Centralized Student",
