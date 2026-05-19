@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -74,6 +75,26 @@ def _load_json(path: Path) -> dict | list | None:
             return None
 
 
+def _build_row_from_eval_only(method_name: str, eval_metrics: dict, student_size_mb: float) -> dict:
+    """Build a result row when only eval_full/metrics.json is available (no training metadata)."""
+    return {
+        "method":              method_name,
+        "algorithm":           "",
+        "iid_mode":            False,
+        "use_kd":              False,
+        "num_rounds":          None,
+        "model_size_mb":       round(student_size_mb, 2),
+        "comm_per_round_mb":   round(student_size_mb, 2),
+        "total_comm_mb":       None,
+        "source_accuracy":     float(eval_metrics.get("source_accuracy", 0.0)),
+        "source_macro_f1":     float(eval_metrics.get("source_macro_f1", 0.0)),
+        "target_accuracy":     float(eval_metrics.get("target_accuracy", 0.0)),
+        "target_macro_f1":     float(eval_metrics.get("target_macro_f1", 0.0)),
+        "domain_gap_accuracy": float(eval_metrics.get("domain_gap_accuracy", 0.0)),
+        "domain_gap_f1":       float(eval_metrics.get("domain_gap_f1", 0.0)),
+    }
+
+
 def _load_fl_experiment(exp_dir: Path, student_size_mb: float) -> dict | None:
     """Parse one FL experiment directory (experiment-N/) into a result dict."""
     # Find the run sub-directory that contains final_metrics.json
@@ -83,7 +104,20 @@ def _load_fl_experiment(exp_dir: Path, student_size_mb: float) -> dict | None:
         summary_path = exp_dir / "all_experiments_summary.json"
         data = _load_json(summary_path)
         if not data:
-            return None
+            # Fallback: build row purely from eval_full/metrics.json
+            eval_metrics = _load_json(exp_dir / "eval_full" / "metrics.json")
+            if not eval_metrics:
+                return None
+            # Infer method name by stripping datetime suffix from run subdir name
+            run_subdirs = sorted([
+                d for d in exp_dir.iterdir()
+                if d.is_dir() and d.name != "eval_full"
+            ])
+            if run_subdirs:
+                method_name = re.sub(r'_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$', '', run_subdirs[0].name)
+            else:
+                method_name = exp_dir.name
+            return _build_row_from_eval_only(method_name, eval_metrics, student_size_mb)
         # summary is a list with one entry
         if isinstance(data, list):
             data = data[0]
