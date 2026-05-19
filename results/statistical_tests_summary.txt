@@ -1,0 +1,60 @@
+
+============================================================
+Domain: TARGET  |  α=0.05
+============================================================
+Total pairs tested: 21
+Significant (paired t-test):   6/21
+Significant (McNemar's test):  5/21
+
+               method_a                method_b  t_statistic  t_pvalue  t_significant  mcnemar_statistic  mcnemar_pvalue  mcnemar_significant
+    Centralized (no FL)      FedAvg IID (no KD)      -1.5253  0.128449          False             1.8286        0.176296                False
+    Centralized (no FL)  FedAvg non-IID (no KD)      -0.7447  0.457152          False             0.3556        0.550985                False
+    Centralized (no FL) FedProx non-IID (no KD)      -0.1456  0.884369          False             0.0000        1.000000                False
+    Centralized (no FL)         FedAvg IID + KD      -0.1641  0.869799          False             0.0000        1.000000                False
+    Centralized (no FL)     FedAvg non-IID + KD       1.2874  0.199144          False             1.3061        0.253098                False
+    Centralized (no FL)    FedProx non-IID + KD       1.4779  0.140694          False             1.7609        0.184516                False
+     FedAvg IID (no KD)  FedAvg non-IID (no KD)       0.7064  0.480592          False             0.2812        0.595883                False
+     FedAvg IID (no KD) FedProx non-IID (no KD)       1.3744  0.170541          False             1.4412        0.229949                False
+     FedAvg IID (no KD)         FedAvg IID + KD       1.7967  0.073578          False             6.0000        0.115318                False
+     FedAvg IID (no KD)     FedAvg non-IID + KD       2.8872  0.004226           True             7.2250        0.007190                 True
+     FedAvg IID (no KD)    FedProx non-IID + KD       2.9411  0.003576           True             7.5349        0.006052                 True
+ FedAvg non-IID (no KD) FedProx non-IID (no KD)       1.0693  0.285940          False             5.0000        0.423950                False
+ FedAvg non-IID (no KD)         FedAvg IID + KD       0.6481  0.517488          False             0.2368        0.626496                False
+ FedAvg non-IID (no KD)     FedAvg non-IID + KD       2.7821  0.005811           True             6.5000        0.010787                 True
+ FedAvg non-IID (no KD)    FedProx non-IID + KD       2.9299  0.003703           True             7.2593        0.007054                 True
+FedProx non-IID (no KD)         FedAvg IID + KD       0.0000  1.000000          False             0.0263        0.871131                False
+FedProx non-IID (no KD)     FedAvg non-IID + KD       1.9724  0.049664           True             3.1154        0.077556                False
+FedProx non-IID (no KD)    FedProx non-IID + KD       2.2170  0.027518           True             7.0000        0.043285                 True
+        FedAvg IID + KD     FedAvg non-IID + KD       1.6726  0.095652          False             2.2500        0.133614                False
+        FedAvg IID + KD    FedProx non-IID + KD       1.8166  0.070468          False             2.7027        0.100178                False
+    FedAvg non-IID + KD    FedProx non-IID + KD       0.3773  0.706254          False             3.0000        1.000000                False
+
+============================================================
+Domain: SOURCE  |  α=0.05
+============================================================
+Total pairs tested: 21
+Significant (paired t-test):   21/21
+Significant (McNemar's test):  21/21
+
+               method_a                method_b  t_statistic  t_pvalue  t_significant  mcnemar_statistic  mcnemar_pvalue  mcnemar_significant
+    Centralized (no FL)      FedAvg IID (no KD)       8.1690       0.0           True            64.6465             0.0                 True
+    Centralized (no FL)  FedAvg non-IID (no KD)      27.8375       0.0           True           714.4801             0.0                 True
+    Centralized (no FL) FedProx non-IID (no KD)      29.3414       0.0           True           787.3520             0.0                 True
+    Centralized (no FL)         FedAvg IID + KD      11.7112       0.0           True           133.3889             0.0                 True
+    Centralized (no FL)     FedAvg non-IID + KD      39.9851       0.0           True          1366.2064             0.0                 True
+    Centralized (no FL)    FedProx non-IID + KD      41.8459       0.0           True          1476.1914             0.0                 True
+     FedAvg IID (no KD)  FedAvg non-IID (no KD)      24.8217       0.0           True           576.8033             0.0                 True
+     FedAvg IID (no KD) FedProx non-IID (no KD)      26.4230       0.0           True           648.5471             0.0                 True
+     FedAvg IID (no KD)         FedAvg IID + KD       6.6166       0.0           True            42.2913             0.0                 True
+     FedAvg IID (no KD)     FedAvg non-IID + KD      37.7086       0.0           True          1234.6715             0.0                 True
+     FedAvg IID (no KD)    FedProx non-IID + KD      39.7044       0.0           True          1349.8605             0.0                 True
+ FedAvg non-IID (no KD) FedProx non-IID (no KD)       5.8266       0.0           True            32.8859             0.0                 True
+ FedAvg non-IID (no KD)         FedAvg IID + KD     -21.7508       0.0           True           449.1142             0.0                 True
+ FedAvg non-IID (no KD)     FedAvg non-IID + KD      23.6793       0.0           True           527.8208             0.0                 True
+ FedAvg non-IID (no KD)    FedProx non-IID + KD      26.5541       0.0           True           654.6375             0.0                 True
+FedProx non-IID (no KD)         FedAvg IID + KD     -23.4412       0.0           True           517.8532             0.0                 True
+FedProx non-IID (no KD)     FedAvg non-IID + KD      21.4340       0.0           True           436.7111             0.0                 True
+FedProx non-IID (no KD)    FedProx non-IID + KD      24.3142       0.0           True           554.9168             0.0                 True
+        FedAvg IID + KD     FedAvg non-IID + KD      35.8757       0.0           True          1131.4726             0.0                 True
+        FedAvg IID + KD    FedProx non-IID + KD      37.9042       0.0           True          1245.8850             0.0                 True
+    FedAvg non-IID + KD    FedProx non-IID + KD       9.2071       0.0           True            82.5069             0.0                 True

@@ -1,0 +1,22 @@
+method_a,method_b,t_statistic,t_pvalue,t_significant,mcnemar_statistic,mcnemar_pvalue,mcnemar_significant
+Centralized (no FL),FedAvg IID (no KD),8.169,0.0,True,64.6465,0.0,True
+Centralized (no FL),FedAvg non-IID (no KD),27.8375,0.0,True,714.4801,0.0,True
+Centralized (no FL),FedProx non-IID (no KD),29.3414,0.0,True,787.352,0.0,True
+Centralized (no FL),FedAvg IID + KD,11.7112,0.0,True,133.3889,0.0,True
+Centralized (no FL),FedAvg non-IID + KD,39.9851,0.0,True,1366.2064,0.0,True
+Centralized (no FL),FedProx non-IID + KD,41.8459,0.0,True,1476.1914,0.0,True
+FedAvg IID (no KD),FedAvg non-IID (no KD),24.8217,0.0,True,576.8033,0.0,True
+FedAvg IID (no KD),FedProx non-IID (no KD),26.423,0.0,True,648.5471,0.0,True
+FedAvg IID (no KD),FedAvg IID + KD,6.6166,0.0,True,42.2913,0.0,True
+FedAvg IID (no KD),FedAvg non-IID + KD,37.7086,0.0,True,1234.6715,0.0,True
+FedAvg IID (no KD),FedProx non-IID + KD,39.7044,0.0,True,1349.8605,0.0,True
+FedAvg non-IID (no KD),FedProx non-IID (no KD),5.8266,0.0,True,32.8859,0.0,True
+FedAvg non-IID (no KD),FedAvg IID + KD,-21.7508,0.0,True,449.1142,0.0,True
+FedAvg non-IID (no KD),FedAvg non-IID + KD,23.6793,0.0,True,527.8208,0.0,True
+FedAvg non-IID (no KD),FedProx non-IID + KD,26.5541,0.0,True,654.6375,0.0,True
+FedProx non-IID (no KD),FedAvg IID + KD,-23.4412,0.0,True,517.8532,0.0,True
+FedProx non-IID (no KD),FedAvg non-IID + KD,21.434,0.0,True,436.7111,0.0,True
+FedProx non-IID (no KD),FedProx non-IID + KD,24.3142,0.0,True,554.9168,0.0,True
+FedAvg IID + KD,FedAvg non-IID + KD,35.8757,0.0,True,1131.4726,0.0,True
+FedAvg IID + KD,FedProx non-IID + KD,37.9042,0.0,True,1245.885,0.0,True
+FedAvg non-IID + KD,FedProx non-IID + KD,9.2071,0.0,True,82.5069,0.0,True
