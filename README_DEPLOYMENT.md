@@ -1,6 +1,6 @@
 # Fed-EdgeCrop: Edge Deployment Guide
 
-Deploying the `MobileNetV3-Small` student model (6.2 MB, 1.6M parameters) as a
+Deploying the `MobileNetV3-Small` student model (3.0 MB FP16 / 1.7 MB INT8, 1.6M parameters) as a
 TFLite model on Android devices. Trained via federated learning on PlantVillage
 (36 crop disease classes).
 
@@ -11,14 +11,9 @@ TFLite model on Android devices. Trained via federated learning on PlantVillage
 | Format | Size | Kaggle CPU (median) |
 |---|---|---|
 | PyTorch FP32 | 6.2 MB | 10.9 ms |
-| ONNX FP32 | 6.2 MB | — |
-| TFLite FP32 | 6.2 MB | 1.9 ms |
-| TFLite INT8 | ~2 MB (after Step 4 fix)* | ~1 ms (estimated) |
-
-*The current `student_int8.tflite` is the same size as FP32 — INT8 quantization
-failed due to missing calibration data during `onnx2tf` conversion. Re-run
-Step 4 (`export_and_benchmark.py` on Kaggle with full dataset) to produce the
-correct INT8 model.
+| ONNX FP32 | 5.96 MB | — |
+| TFLite FP16 | 3.01 MB | 1.9 ms |
+| TFLite INT8 | 1.68 MB | ~1 ms (estimated) |
 
 - **Input tensor:** `(1, 224, 224, 3)` — float32, NHWC, ImageNet-normalised
 - **Output tensor:** `(1, 36)` — raw logits, 36 PlantVillage disease classes
@@ -70,8 +65,8 @@ Expected output:
 
 ```
 results/fed_edge_crop_exported_models_v2/
-├── student_fp32.tflite      # ~6.2 MB
-├── student_int8.tflite      # ~2 MB (after INT8 fix)
+├── student_fp32.tflite      # 3.01 MB (float16)
+├── student_int8.tflite      # 1.68 MB (full-integer-quant)
 ├── student_fp32.onnx
 └── benchmark_report.json
 ```
