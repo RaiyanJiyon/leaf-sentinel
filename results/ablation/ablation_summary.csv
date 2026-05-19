@@ -1,6 +1,6 @@
-Ablation,Run Dir,Algorithm,IID Mode,KD Temperature,KD Alpha,Adaptive KD,non_iid_alpha,Rounds Configured,Rounds Completed,Eval Rounds,Best Round,Target Acc (%),Target F1 (%),Source Acc (%),Source F1 (%),Checkpoint,Eval Status
-KD Temperature T=2,ablation_kd_T2_2026-05-16_16-52-14,fedavg,False,2.0,0.5,False,0.1,100,15,3,9,10.79,6.74,88.53,,/home/raiyanjiyon/Projects/fed-edge-crop/results/ablation/ablation 1/ablation_kd_T2_2026-05-16_16-52-14/checkpoints/best_model.pt,needs Kaggle eval
-KD Temperature T=8,ablation_kd_T8_2026-05-16_16-53-24,fedavg,False,8.0,0.5,False,0.1,100,15,3,4,12.25,7.0,85.26,,/home/raiyanjiyon/Projects/fed-edge-crop/results/ablation/ablation 2/ablation_kd_T8_2026-05-16_16-53-24/checkpoints/best_model.pt,needs Kaggle eval
-KD Temperature T=16,ablation_kd_T16_2026-05-16_16-52-31,fedavg,False,16.0,0.5,False,0.1,100,13,2,4,12.47,6.97,84.99,,/home/raiyanjiyon/Projects/fed-edge-crop/results/ablation/ablation 3/ablation_kd_T16_2026-05-16_16-52-31/checkpoints/best_model.pt,needs Kaggle eval
-IID vs non-IID (non-IID),ablation_iid_vs_noniid_2026-05-16_16-53-46,fedavg,False,4.0,0.5,False,0.1,100,16,3,4,12.13,6.89,85.18,,/home/raiyanjiyon/Projects/fed-edge-crop/results/ablation/ablation 4/ablation_iid_vs_noniid_2026-05-16_16-53-46/checkpoints/best_model.pt,needs Kaggle eval
-Adaptive KD (T=4),ablation_adaptive_kd_2026-05-16_16-53-04,fedavg,False,4.0,0.5,True,0.1,100,16,3,9,16.07,10.49,93.48,,/home/raiyanjiyon/Projects/fed-edge-crop/results/ablation/ablation 5/ablation_adaptive_kd_2026-05-16_16-53-04/checkpoints/best_model.pt,needs Kaggle eval
+Ablation,KD Temperature,Adaptive KD,Source Acc (%),Source F1 (%),Target Acc (%),Target F1 (%),Domain Gap Acc,Domain Gap F1,Eval Status
+KD Temperature T=2,2.0,False,84.52,73.62,13.49,9.35,71.03,64.27,eval_full done
+KD Temperature T=8,8.0,False,85.26,74.03,13.49,9.32,71.77,64.71,eval_full done
+KD Temperature T=16,16.0,False,84.99,73.58,13.89,9.48,71.1,64.1,eval_full done
+IID vs non-IID (non-IID),4.0,False,85.18,74.11,13.89,9.62,71.29,64.49,eval_full done
+Adaptive KD (T=4),4.0,True,91.2,82.3,17.46,12.32,73.74,69.98,eval_full done

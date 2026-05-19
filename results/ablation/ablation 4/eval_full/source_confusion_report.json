@@ -1,0 +1,107 @@
+{
+  "most_confused_pairs": [
+    {
+      "true": "Grape___Black_rot",
+      "predicted": "Grape___Esca_(Black_Measles)",
+      "count": 206
+    },
+    {
+      "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+      "count": 100
+    },
+    {
+      "true": "Tomato___Leaf_Mold",
+      "predicted": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "count": 94
+    },
+    {
+      "true": "Apple___healthy",
+      "predicted": "Potato___Late_blight",
+      "count": 77
+    },
+    {
+      "true": "Tomato___Late_blight",
+      "predicted": "Tomato___Early_blight",
+      "count": 68
+    },
+    {
+      "true": "Apple___Apple_scab",
+      "predicted": "Potato___Late_blight",
+      "count": 58
+    },
+    {
+      "true": "Apple___Black_rot",
+      "predicted": "Grape___Esca_(Black_Measles)",
+      "count": 51
+    },
+    {
+      "true": "Tomato___Leaf_Mold",
+      "predicted": "Tomato___Septoria_leaf_spot",
+      "count": 47
+    },
+    {
+      "true": "Apple___Black_rot",
+      "predicted": "Peach___Bacterial_spot",
+      "count": 38
+    },
+    {
+      "true": "Apple___healthy",
+      "predicted": "Peach___Bacterial_spot",
+      "count": 36
+    },
+    {
+      "true": "Apple___Apple_scab",
+      "predicted": "Peach___Bacterial_spot",
+      "count": 30
+    },
+    {
+      "true": "Corn_(maize)___Common_rust_",
+      "predicted": "Corn_(maize)___Northern_Leaf_Blight",
+      "count": 29
+    },
+    {
+      "true": "Tomato___Late_blight",
+      "predicted": "Tomato___Bacterial_spot",
+      "count": 29
+    },
+    {
+      "true": "Tomato___Tomato_mosaic_virus",
+      "predicted": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "count": 29
+    },
+    {
+      "true": "Tomato___Late_blight",
+      "predicted": "Potato___Late_blight",
+      "count": 26
+    },
+    {
+      "true": "Apple___Cedar_apple_rust",
+      "predicted": "Tomato___Bacterial_spot",
+      "count": 24
+    },
+    {
+      "true": "Apple___healthy",
+      "predicted": "Grape___Esca_(Black_Measles)",
+      "count": 23
+    },
+    {
+      "true": "Tomato___Leaf_Mold",
+      "predicted": "Tomato___Late_blight",
+      "count": 23
+    },
+    {
+      "true": "Tomato___Septoria_leaf_spot",
+      "predicted": "Tomato___Bacterial_spot",
+      "count": 21
+    },
+    {
+      "true": "Tomato___Early_blight",
+      "predicted": "Tomato___Bacterial_spot",
+      "count": 18
+    }
+  ],
+  "plot_path": "/kaggle/working/fed-edge-crop/results/ablation/ablation 4/eval_full/source_confusion_matrix.png",
+  "total_samples": 9479,
+  "num_classes": 36
+}

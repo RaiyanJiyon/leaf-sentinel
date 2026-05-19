@@ -1,0 +1,29 @@
+Checkpoint : /kaggle/working/fed-edge-crop/results/ablation/ablation 5/ablation_adaptive_kd_2026-05-16_16-53-04/checkpoints/best_model.pt
+
+Source (PlantVillage val)
+  Accuracy  : 0.9120
+  Macro F1  : 0.8230
+  Samples   : 9479
+
+Target (PlantDoc test)
+  Accuracy  : 0.1746
+  Macro F1  : 0.1232
+  Samples   : 252
+
+Domain Gap
+  Δ Accuracy: 0.7374
+  Δ F1      : 0.6998
+
+Top-5 target classes by F1:
+  Tomato___Tomato_Yellow_Leaf_Curl_Virus             0.4167
+  Grape___healthy                                    0.3636
+  Peach___healthy                                    0.3636
+  Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot 0.3333
+  Corn_(maize)___Northern_Leaf_Blight                0.3333
+
+Bottom-5 target classes by F1:
+  Apple___Apple_scab                                 0.0000
+  Apple___Black_rot                                  0.0000
+  Apple___Cedar_apple_rust                           0.0000
+  Apple___healthy                                    0.0000
+  Blueberry___healthy                                0.0000
