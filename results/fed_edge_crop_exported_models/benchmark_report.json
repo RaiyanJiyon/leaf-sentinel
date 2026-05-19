@@ -1,0 +1,10 @@
+{
+  "export_date": "2026-05-19",
+  "onnx_mb": 5.957,
+  "fp32_tflite_mb": 3.007,
+  "int8_tflite_mb": 1.68,
+  "int8_compression_ratio": 0.559,
+  "calibration_images": 73,
+  "opset": 12,
+  "note": "fp32_tflite is float16 (onnx2tf default); INT8 uses full-integer quantization"
+}
