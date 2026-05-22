@@ -1,0 +1,14 @@
+INFO: STARTING!
+WARN: Unconsumed cmdline flags: --use_nnapi=false
+INFO: Log parameter values verbosely: [0]
+INFO: Min num runs: [50]
+INFO: Num threads: [2]
+INFO: Min warmup runs: [10]
+INFO: The input model file size (MB): 1.762
+INFO: Initialized session in 54.41ms.
+INFO: Running benchmark for at least 10 iterations and at least 0.5 seconds but terminate if exceeding 150 seconds.
+INFO: count=27 first=32948 curr=19494 min=14052 max=32948 avg=18692.4 std=3375 p5=14535 median=18669 p95=20807
+
+INFO: Running benchmark for at least 50 iterations and at least 1 seconds but terminate if exceeding 150 seconds.
+INFO: count=56 first=16572 curr=17359 min=14298 max=23020 avg=18120.8 std=2265 p5=14450 median=17968 p95=21855
+
