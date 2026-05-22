@@ -1,0 +1,117 @@
+{
+  "phase": "7.2 — ADB Edge Benchmarking",
+  "date": "2026-05-22",
+  "device": {
+    "name": "Samsung Galaxy A31",
+    "android_version": "Unknown (inferred mid-range)",
+    "processor": "Helio P35",
+    "cores": 8,
+    "ram_gb": 4
+  },
+  "model": {
+    "name": "student_int8.tflite",
+    "size_mb": 1.762,
+    "format": "TFLite INT8 quantized",
+    "training": "Federated Learning (10 clients) + Knowledge Distillation"
+  },
+  "benchmarks": {
+    "4_threads_xnnpack": {
+      "label": "4 threads, XNNPACK CPU delegate",
+      "num_threads": 4,
+      "delegate": "XNNPACK",
+      "initialization_ms": 27.025,
+      "warmup_runs": 35,
+      "warmup_avg_ms": 14.623,
+      "inference_runs": 70,
+      "inference_avg_ms": 14.472,
+      "inference_min_ms": 13.373,
+      "inference_max_ms": 16.821,
+      "inference_std_dev": 0.82,
+      "throughput_mb_s": 39.68,
+      "memory": {
+        "init_footprint_mb": 7.3,
+        "overall_footprint_mb": 10.86
+      },
+      "latency_percentiles": {
+        "p5_ms": 13.624,
+        "p50_median_ms": 14.172,
+        "p95_ms": 16.261
+      },
+      "rank": 1,
+      "note": "Best performance: fastest inference, lowest latency, highest throughput"
+    },
+    "2_threads_xnnpack": {
+      "label": "2 threads, XNNPACK CPU delegate",
+      "num_threads": 2,
+      "delegate": "XNNPACK",
+      "initialization_ms": 54.41,
+      "warmup_runs": 27,
+      "warmup_avg_ms": 18.692,
+      "inference_runs": 56,
+      "inference_avg_ms": 18.121,
+      "inference_min_ms": 14.298,
+      "inference_max_ms": 23.02,
+      "inference_std_dev": 2.265,
+      "throughput_mb_s": 31.69,
+      "memory": {
+        "init_footprint_mb": 6.56,
+        "overall_footprint_mb": 10.84
+      },
+      "latency_percentiles": {
+        "p5_ms": 14.45,
+        "p50_median_ms": 17.968,
+        "p95_ms": 21.855
+      },
+      "rank": 3,
+      "note": "Slower than 4 threads (+25% latency); lower throughput; highest variance"
+    },
+    "nnapi_delegate": {
+      "label": "NNAPI delegate (default thread scheduling)",
+      "num_threads": "auto (NNAPI default)",
+      "delegate": "NNAPI",
+      "initialization_ms": 15.547,
+      "warmup_runs": 27,
+      "warmup_avg_ms": 18.763,
+      "inference_runs": 53,
+      "inference_avg_ms": 18.889,
+      "inference_min_ms": 18.538,
+      "inference_max_ms": 19.218,
+      "inference_std_dev": 0.142,
+      "throughput_mb_s": 30.40,
+      "memory": {
+        "init_footprint_mb": 8.34,
+        "overall_footprint_mb": 12.18
+      },
+      "latency_percentiles": {
+        "p5_ms": 18.638,
+        "p50_median_ms": 18.873,
+        "p95_ms": 19.185
+      },
+      "rank": 2,
+      "note": "NNAPI slower than 4-thread CPU on Galaxy A31; extremely stable (low variance)"
+    }
+  },
+  "summary": {
+    "fastest_config": "4 threads, XNNPACK CPU",
+    "fastest_latency_ms": 14.472,
+    "slowest_config": "2 threads, XNNPACK CPU",
+    "slowest_latency_ms": 18.121,
+    "latency_improvement_4_vs_2_threads": "25%",
+    "latency_improvement_4_vs_nnapi": "30%",
+    "recommended_config": "4 threads, XNNPACK CPU delegate",
+    "expected_throughput_fps": 69.1,
+    "memory_safe": true,
+    "memory_budget_mb": 13.0,
+    "device_ram_mb": 4096,
+    "utilization_percent": 0.32
+  },
+  "conclusions": [
+    "Multi-threaded XNNPACK CPU is significantly faster than NNAPI on Galaxy A31",
+    "4-thread configuration provides best balance of speed and efficiency",
+    "Model comfortably fits on device with negligible memory overhead",
+    "Real-time inference (14.5 ms) suitable for mobile plant disease detection app",
+    "NNAPI delegate adds overhead on mid-range device; CPU preferable"
+  ],
+  "edge_deployment_readiness": "READY",
+  "notes": "Benchmarks run via TFLite benchmark tool on Galaxy A31 with ADB; 50-70 inference runs per config after 10-35 warmup iterations"
+}
