@@ -88,7 +88,7 @@
 
 % *** CITATION PACKAGES ***
 %
-%\usepackage{cite}
+\usepackage{cite}
 % cite.sty was written by Donald Arseneau
 % V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
 % \cite{} output to follow that of the IEEE. Loading the cite package will
@@ -112,22 +112,19 @@
 % *** GRAPHICS RELATED PACKAGES ***
 %
 \ifCLASSINFOpdf
-  % \usepackage[pdftex]{graphicx}
+  \usepackage[pdftex]{graphicx}
   % declare the path(s) where your graphic files are
-  % \graphicspath{{../pdf/}{../jpeg/}}
+  \graphicspath{{figures/}}
   % and their extensions so you won't have to specify these with
   % every instance of \includegraphics
-  % \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+  \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
 \else
-  % or other class option (dvipsone, dvipdf, if not using dvips). graphicx
-  % will default to the driver specified in the system graphics.cfg if no
-  % driver is specified.
-  % \usepackage[dvips]{graphicx}
+  \usepackage[dvips]{graphicx}
   % declare the path(s) where your graphic files are
-  % \graphicspath{{../eps/}}
+  \graphicspath{{figures/}}
   % and their extensions so you won't have to specify these with
   % every instance of \includegraphics
-  % \DeclareGraphicsExtensions{.eps}
+  \DeclareGraphicsExtensions{.eps}
 \fi
 % graphicx was written by David Carlisle and Sebastian Rahtz. It is
 % required if you want graphics, photos, etc. graphicx.sty is already
@@ -328,7 +325,7 @@
 
 % *** PDF, URL AND HYPERLINK PACKAGES ***
 %
-%\usepackage{url}
+\usepackage{url}
 % url.sty was written by Donald Arseneau. It provides better support for
 % handling and breaking URLs. url.sty is already installed on most LaTeX
 % systems. The latest version and documentation can be obtained at:
@@ -582,6 +579,13 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/results_table.png}
+\caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized and local-only baselines provide performance bounds.}
+\label{fig:results_table}
+\end{figure}
+
 \textit{Key observations:}
 
 \begin{enumerate}
@@ -590,7 +594,94 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
     \item \textbf{Domain Gap:} The gap between source and target is pronounced: 82.68~pp for centralized, with the smallest gap in FedProx non-IID + KD (70.53~pp). On macro-F1, the mean domain gap is 75.25~pp.
 \end{enumerate}
 
-\subsection{Model Size and Compression}
+\subsection{Domain Gap Analysis}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/domain_gap.png}
+\caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest gap (10.90~pp). Local-only baseline shows upper bound of domain gap (18.21~pp).}
+\label{fig:domain_gap}
+\end{figure}
+
+\subsection{Training Convergence and Loss}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/convergence_curves.png}
+\caption{FL training convergence on source domain (PlantVillage). All methods converge within 2--4 rounds, with FedAvg IID reaching $>99\%$ accuracy by round 2. Non-IID variants show slower convergence due to data heterogeneity.}
+\label{fig:convergence}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/training_loss_curves.png}
+\caption{Mean training loss per communication round. KD variants (purple, red, brown) show higher loss due to the additional distillation objective, but converge to similar loss values as non-KD methods by round 10.}
+\label{fig:loss_curves}
+\end{figure}
+
+\subsection{Target Domain Performance}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/target_f1_comparison.png}
+\caption{Target domain (PlantDoc) macro-F1 across all methods. FedAvg non-IID and FedProx non-IID (without KD) achieve highest target F1 (10.4\%, 9.4\%), while KD variants score slightly lower on target but show better generalization to the domain shift.}
+\label{fig:target_f1}
+\end{figure}
+
+\subsection{Model Compression Trade-off}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/accuracy_vs_model_size.png}
+\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (lower bound) achieves highest target F1 (18.21\%) despite no training data access. Quantization to INT8 (1.76 MB) provides 3.4$\times$ compression with minimal accuracy loss.}
+\label{fig:accuracy_vs_size}
+\end{figure}
+
+\subsection{Communication Efficiency}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/communication_efficiency.png}
+\caption{Cumulative communication cost (MB uploaded) vs.\ communication rounds. FedProx non-IID + KD incurs highest cost ($\approx 900$ MB over 15 rounds) due to larger model size in early training. Non-IID variants show steeper slopes, reflecting difficulty in converging heterogeneous data.}
+\label{fig:comm_cost}
+\end{figure}
+
+\subsection{Per-Client Performance}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/client_accuracy.png}
+\caption{Per-client best accuracy (local-only baseline). Clients 0, 2, 4, 7, 9 achieve 24--25\% accuracy, while clients 1, 3, 5, 6, 8 achieve 9--19\%. Mean = 18.2\%, highlighting significant data heterogeneity across clients. Federated learning mitigates this by pooling knowledge across heterogeneous clients.}
+\label{fig:client_accuracy}
+\end{figure}
+
+
+\subsection{Model Compression Trade-off}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/accuracy_vs_model_size.png}
+\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (lower bound) achieves highest target F1 (18.21\%) despite no training data access. Quantization to INT8 (1.76 MB) provides 3.4$\times$ compression with minimal accuracy loss.}
+\label{fig:accuracy_vs_size}
+\end{figure}
+
+\subsection{Communication Efficiency}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/communication_efficiency.png}
+\caption{Cumulative communication cost (MB uploaded) vs.\ communication rounds. FedProx non-IID + KD incurs highest cost ($\approx 900$ MB over 15 rounds) due to larger model size in early training. Non-IID variants show steeper slopes, reflecting difficulty in converging heterogeneous data.}
+\label{fig:comm_cost}
+\end{figure}
+
+\subsection{Per-Client Performance}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=3.5in]{figures/client_accuracy.png}
+\caption{Per-client best accuracy (local-only baseline). Clients 0, 2, 4, 7, 9 achieve 24--25\% accuracy, while clients 1, 3, 5, 6, 8 achieve 9--19\%. Mean = 18.2\%, highlighting significant data heterogeneity across clients. Federated learning mitigates this by pooling knowledge across heterogeneous clients.}
+\label{fig:client_accuracy}
+\end{figure}
 
 \begin{table}[!t]
 \renewcommand{\arraystretch}{1.3}
