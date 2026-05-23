@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revision Review v2 — IEEE IoT-J</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Lato:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #ddd9d0;
+    --accent: #1a3a5c;
+    --accent2: #c8401a;
+    --accent3: #1a7a4a;
+    --accent4: #8b5cf6;
+    --text: #2a2520;
+    --text-muted: #7a7268;
+    --text-light: #a09890;
+    --gold: #b07d20;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 52px 36px 80px;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: start;
+    border-bottom: 3px double var(--accent);
+    padding-bottom: 28px;
+    margin-bottom: 36px;
+  }
+  .masthead h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 42px);
+    color: var(--accent);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .masthead .sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .version-badge {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 2px;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  /* ── OVERALL VERDICT ── */
+  .overall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .verdict-card {
+    padding: 20px 22px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+  .verdict-card.progress {
+    background: #f0f8f4;
+    border-color: #a8d8be;
+  }
+  .verdict-card.remain {
+    background: #fff8f0;
+    border-color: #f0c890;
+  }
+  .verdict-card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .verdict-card.progress h3 { color: var(--accent3); }
+  .verdict-card.remain h3 { color: var(--gold); }
+  .verdict-card p { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+  /* ── PROGRESS SUMMARY BAR ── */
+  .summary-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+  .summary-bar h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .bar-label {
+    font-size: 12.5px;
+    width: 180px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .fill-green { background: var(--accent3); }
+  .fill-yellow { background: var(--gold); }
+  .fill-red { background: var(--accent2); }
+  .bar-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    width: 40px;
+    text-align: right;
+    color: var(--text-muted);
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section { margin-bottom: 52px; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .sec-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .sec-num.red { background: var(--accent2); }
+  .sec-num.green { background: var(--accent3); }
+  .sec-num.purple { background: var(--accent4); }
+  .section-head h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  /* ── ITEM CARD ── */
+  .item {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .status-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .st-fixed { background: #d4f0e0; color: #1a6a3a; border: 1px solid #a8d8b8; }
+  .st-partial { background: #fef3dc; color: #8b5a10; border: 1px solid #f0d080; }
+  .st-open { background: #fde8e4; color: #a02010; border: 1px solid #f0a898; }
+  .st-new { background: #ece8f8; color: #5b35b0; border: 1px solid #c8b8f0; }
+  .item-title { font-weight: 700; color: var(--text); font-size: 14.5px; }
+  .item-body { padding: 14px 18px; font-size: 14px; line-height: 1.7; }
+  .item-body p { margin-bottom: 8px; }
+  .item-body p:last-child { margin-bottom: 0; }
+  .was-box {
+    background: #fff5f4;
+    border-left: 3px solid var(--accent2);
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #6a2a20;
+    border-radius: 0 3px 3px 0;
+  }
+  .now-box {
+    background: #f0f8f4;
+    border-left: 3px solid var(--accent3);
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #1a4a2a;
+    border-radius: 0 3px 3px 0;
+  }
+  .still-box {
+    background: #fff8ee;
+    border-left: 3px solid var(--gold);
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #5a3a08;
+    border-radius: 0 3px 3px 0;
+  }
+  .was-box strong, .now-box strong, .still-box strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3px;
+    opacity: 0.7;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: #f0ede6;
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: #4a3020;
+  }
+
+  /* ── FINAL CHECKLIST ── */
+  .checklist { list-style: none; }
+  .cl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .cl-item:last-child { border-bottom: none; }
+  .cl-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+  .cl-text { flex: 1; }
+  .cl-note { font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 1px; }
+
+  /* ── PRIORITY BOX ── */
+  .priority {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    padding: 24px 26px;
+    margin-bottom: 16px;
+  }
+  .priority h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: #e8d8c0;
+  }
+  .p-list { list-style: none; counter-reset: pl; }
+  .p-list li {
+    counter-increment: pl;
+    display: flex;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .p-list li:last-child { border-bottom: none; }
+  .p-list li::before {
+    content: counter(pl);
+    background: rgba(255,255,255,0.2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .footer {
+    margin-top: 60px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-light);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .highlight { background: #fff3cd; padding: 1px 3px; border-radius: 2px; }
+  strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div>
+    <h1>Revision Analysis Report</h1>
+    <p class="sub">IEEE Internet of Things Journal · "Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices" · Reviewed against v1 recommendations · May 2026</p>
+  </div>
+  <div class="version-badge">REVIEW v2</div>
+</div>
+
+<!-- ── VERDICT ── -->
+<div class="overall">
+  <div class="verdict-card progress">
+    <h3>✓ What Improved</h3>
+    <p>The revision makes <strong>substantial, genuine progress</strong> on several critical issues. The reference count jumped from 10 → 41, PlantDoc is now cited, a system architecture figure is added, statistical significance tests are included, IoT framing is strengthened throughout, the bibliography is in IEEE format, the journal header is fixed, and the duplicate acknowledgment is removed. These were the most urgent fixes.</p>
+  </div>
+  <div class="verdict-card remain">
+    <h3>⚠ What Still Needs Work</h3>
+    <p>Despite the progress, <strong>5 significant issues remain</strong> that a reviewer would still flag: the "lower/upper bound" labels remain problematic, the results section still uses lists instead of prose, figures 7–8 are still uninformative/misleading, only 10 clients tested, no ablation for KD hyperparameters, and the results section sub-headings B–G are empty stubs. These need fixing before submission.</p>
+  </div>
+</div>
+
+<div class="summary-bar">
+  <h3>Progress on v1 Recommendations</h3>
+  <div class="bar-row">
+    <span class="bar-label">Reference count</span>
+    <div class="bar-track"><div class="bar-fill fill-green" style="width:90%"></div></div>
+    <span class="bar-val">✓ 90%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Citation accuracy</span>
+    <div class="bar-track"><div class="bar-fill fill-green" style="width:85%"></div></div>
+    <span class="bar-val">✓ 85%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Statistical testing</span>
+    <div class="bar-track"><div class="bar-fill fill-yellow" style="width:55%"></div></div>
+    <span class="bar-val">△ 55%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Baseline framing</span>
+    <div class="bar-track"><div class="bar-fill fill-red" style="width:20%"></div></div>
+    <span class="bar-val">✗ 20%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Related work depth</span>
+    <div class="bar-track"><div class="bar-fill fill-green" style="width:80%"></div></div>
+    <span class="bar-val">✓ 80%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Writing style (prose)</span>
+    <div class="bar-track"><div class="bar-fill fill-yellow" style="width:45%"></div></div>
+    <span class="bar-val">△ 45%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">System architecture fig</span>
+    <div class="bar-track"><div class="bar-fill fill-green" style="width:95%"></div></div>
+    <span class="bar-val">✓ 95%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Figures (informative)</span>
+    <div class="bar-track"><div class="bar-fill fill-red" style="width:30%"></div></div>
+    <span class="bar-val">✗ 30%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">IoT-J scope framing</span>
+    <div class="bar-track"><div class="bar-fill fill-green" style="width:85%"></div></div>
+    <span class="bar-val">✓ 85%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Experiment scale</span>
+    <div class="bar-track"><div class="bar-fill fill-red" style="width:20%"></div></div>
+    <span class="bar-val">✗ 20%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">Results completeness</span>
+    <div class="bar-track"><div class="bar-fill fill-red" style="width:25%"></div></div>
+    <span class="bar-val">✗ 25%</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">KD ablation</span>
+    <div class="bar-track"><div class="bar-fill fill-red" style="width:0%"></div></div>
+    <span class="bar-val">✗ 0%</span>
+  </div>
+</div>
+
+
+<!-- ═══════════ SECTION 1 — WHAT WAS FIXED ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="sec-num green">01</span>
+    <h2>What Was Successfully Fixed ✓</h2>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">References: 10 → 41 — a massive improvement</span>
+    </div>
+    <div class="item-body">
+      <div class="was-box"><strong>Before</strong>Only 10 references — critical deficiency that would cause desk rejection.</div>
+      <div class="now-box"><strong>Now</strong>41 references covering IoT+agriculture (refs 3–5, 8, 14–17), FL algorithms (9–13), KD (22–30), domain adaptation (35–36), edge deployment (37–41), ViT (31), MobileNetV3 (24), quantization (32–33). This is now in acceptable range for a journal paper (target is 40–60).</div>
+      <p><strong>Remaining gap:</strong> You are at the low end (41). A few more targeted citations in the Results/Discussion sections discussing how your domain gap compares to published numbers would push you into the comfortable 45–55 range. But this is no longer a rejection-level issue.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">PlantDoc dataset [2] is now correctly cited</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>Singh et al. (2020) is properly cited as [2] and referenced in the Introduction and Datasets section. This was a fundamental omission in v1.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Wrong DistilBERT reference replaced with correct FL+KD papers</span>
+    </div>
+    <div class="item-body">
+      <div class="was-box"><strong>Before</strong>Cited DistilBERT (an NLP paper) as evidence for FL+KD in computer vision — a factual error.</div>
+      <div class="now-box"><strong>Now</strong>Replaced with Zhang et al. [27] "Federated learning with knowledge distillation: A survey" and Lin et al. [28] (synergistic integration of KD and FL). These are correct, relevant citations.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">System architecture figure (Fig. 1) added — excellent addition</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>Fig. 1 shows the full IoT pipeline: edge nodes with local MobileNetV3 students + ViT teachers → cloud aggregation server → PTQ quantization → XNNPACK inference on smartphone. This is exactly what IoT-J reviewers expect to see and was entirely missing in v1. The figure clearly communicates the system architecture.</div>
+      <p><strong>Minor issue:</strong> The figure caption says "High-capacity Teacher models locally distill knowledge into MobileNetV3 Students on IoT edge nodes." During inference (the deployment phase), the teacher is not present on the edge — only the student. The caption should clarify this is the <em>training</em> phase architecture, with a note that inference uses only the student.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Journal header corrected to "IEEE Internet of Things Journal"</span>
+    </div>
+    <div class="item-body">
+      <div class="was-box"><strong>Before</strong>Header said "IEEE Transactions on Edge Computing" — wrong journal.</div>
+      <div class="now-box"><strong>Now</strong>The PDF header correctly shows "IEEE INTERNET OF THINGS JOURNAL, VOL. X, NO. X, MONTH 2026." This is correct.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Duplicate Acknowledgment removed</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>Only one Acknowledgment section appears after the Conclusion, as required. The appendix-level duplicate is gone.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Statistical significance testing added (Section VII-B)</span>
+    </div>
+    <div class="item-body">
+      <div class="was-box"><strong>Before</strong>No statistical testing — single-run results only. Not publishable for a journal.</div>
+      <div class="now-box"><strong>Now</strong>Section VII-B reports paired Student's t-tests and McNemar's tests with specific p-values and test statistics: KD vs no-KD comparisons yield p = 0.0071 (McNemar), p = 0.0058 (t-test), p = 0.0275 (FedProx). This is a genuine, important improvement.</div>
+      <p><strong>Remaining issue (see Section 2):</strong> These are significance tests comparing prediction distributions — but the paper still does not report mean ± std from multiple experimental runs. Significance tests on a single run's predictions are testing sample-level differences, not reproducibility. You still need multi-seed runs for Table II.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">IoT framing significantly strengthened throughout</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>The Introduction now explicitly mentions "IoT ecosystems," "agricultural IoT sensors and mobile nodes," and "constrained IoT nodes." The Contributions list frames quantization as "suit[ing] constrained IoT nodes" and the deployment section discusses "mid-range IoT devices." The comparison table (Table I) positions the work against prior literature with an IoT lens. This is much better aligned with IoT-J scope.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Related work substantially expanded with IoT subsection</span>
+    </div>
+    <div class="item-body">
+      <div class="was-box"><strong>Before</strong>~300 words, 4 subsections with 6 citations. Too thin for a journal.</div>
+      <div class="now-box"><strong>Now</strong>Section II is significantly longer with three well-developed subsections: (A) FL in IoT and Agriculture — cites smart farming IoT surveys, privacy concerns, non-IID FL; (B) KD and Model Compression — cites mobile KD, edge computing KD, FL+KD survey; (C) Domain Adaptation and Edge Deployment — cites domain shift in plant detection, TFLite, NNAPI, XNNPACK. This now reads like a proper journal related work section.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Equation (1) corrected to proper weight-averaging form</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>Eq. (1) is correctly written as the weighted average of local model weights: w^(t+1) = Σ (n_k/n) w_k^(t+1). This is the standard FedAvg aggregation formula, consistent with McMahan et al.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-fixed">✓ Fixed</span>
+      <span class="item-title">Prior-literature comparison table added (Table I)</span>
+    </div>
+    <div class="item-body">
+      <div class="now-box"><strong>Now</strong>Table I compares the proposed framework against 5 prior works (Mohanty 2016, Thakur 2022, Wang 2021, Wang 2022, Duraisamy 2021) across FL, KD, Quantization, Cross-Domain Eval, and Real Edge Hardware dimensions. This clearly shows the paper's unique position as the only work combining all five aspects.</div>
+      <p><strong>Minor suggestion:</strong> Add a row for "No. of FL Clients" and "Target Domain Dataset" to the table to make the comparison richer and highlight your cross-domain evaluation more prominently.</p>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════ SECTION 2 — STILL OPEN ISSUES ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="sec-num red">02</span>
+    <h2>Issues Still Remaining — Must Fix Before Submission</h2>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-open">✗ Still Open</span>
+      <span class="item-title">CRITICAL: Results Section V has empty subsection stubs (B through G)</span>
+    </div>
+    <div class="item-body">
+      <p>This is the most urgent issue in the revised paper. Section V lists 7 subsections (A through G), but only subsection A ("Source and Target Accuracy") contains actual text. Subsections B through G are just italic headers with no content:</p>
+      <div class="was-box"><strong>Current state — empty stubs</strong>B. Domain Gap Analysis [no content] &nbsp;·&nbsp; C. Training Convergence and Loss [no content] &nbsp;·&nbsp; D. Target Domain Performance [no content] &nbsp;·&nbsp; E. Model Compression Trade-off [no content] &nbsp;·&nbsp; F. Communication Efficiency [no content] &nbsp;·&nbsp; G. Per-Client Performance [no content]</div>
+      <p>The figures for these sections (Figs. 4–9) exist in the PDF but are placed on pages 7–8 without any analysis text accompanying them. This means the Results section is effectively incomplete — a reviewer will immediately see this as a paper that was not finished before submission.</p>
+      <div class="still-box"><strong>Fix Required</strong>Move the analysis text that currently exists only in the .tex (the convergence, domain gap, compression, communication, per-client discussions) into the corresponding subsections of the Results section. Each subsection should have 1–2 analytical paragraphs interpreting the figures, not just the figures floating alone.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-open">✗ Still Open</span>
+      <span class="item-title">CRITICAL: "Lower bound" / "Upper bound" labels still logically wrong</span>
+    </div>
+    <div class="item-body">
+      <p>In Fig. 2's caption, the paper now says: <em>"Centralized (lower bound for target domain) and local-only (upper bound for target domain)."</em> In the previous version, these were reversed. In the new version, they are now reversed again — and still wrong in a different way.</p>
+      <div class="was-box"><strong>Problem</strong>"Centralized" is labeled as the lower bound for target domain, but it achieves 12.90% target F1. "Local Only" achieves 18.21% target F1 and is labeled the upper bound. The "Local Only" model was trained and tested directly on PlantDoc data — it is an <strong>oracle</strong> that has access to the test distribution, not a legitimate upper bound for a federated system trained only on PlantVillage.</div>
+      <div class="still-box"><strong>Fix Required</strong>The labels need to reflect the experimental reality clearly. "Local Only" is a <em>target-domain oracle</em> (direct supervision on PlantDoc) — it cannot be called an "upper bound" for the FL methods because it uses information the FL methods are explicitly denied. "Centralized" is correctly an upper bound for the FL methods (same data, no privacy constraints). Rewrite the caption: <em>"Centralized training serves as the non-privacy-preserving upper bound for FL methods. Local Only (oracle) represents direct training on target-domain (PlantDoc) data and is not directly comparable to FL methods trained exclusively on source data."</em></div>
+      <p>This distinction matters scientifically — it explains why FL methods appear to "fail" relative to Local Only, and it is not a failure at all since FL was never given PlantDoc training data.</p>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-open">✗ Still Open</span>
+      <span class="item-title">CRITICAL: No multi-seed runs — Table II still shows single-run results</span>
+    </div>
+    <div class="item-body">
+      <p>The statistical significance tests added in Section VII-B are a good step, but they test prediction-level differences on a single experimental run. They do <em>not</em> address the reproducibility question: do these results hold across different random initializations, data splits, and client assignments?</p>
+      <div class="still-box"><strong>Fix Required</strong>Run each FL configuration at minimum 3 times (ideally 5) with different random seeds. Report mean ± standard deviation in Table II. Example format: "92.04 ± 1.2%" for Src Acc. This is a hard requirement for IEEE journal publication and distinguishes a paper from a technical report. Even 3 seeds takes perhaps 1–2 days of compute for this scale of experiment.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-open">✗ Still Open</span>
+      <span class="item-title">Figure 7 (Accuracy vs. Model Size) still uninformative — axis problem persists</span>
+    </div>
+    <div class="item-body">
+      <p>The new Fig. 7 has changed from plotting Target F1 on the y-axis to plotting <em>Source Accuracy</em> on the y-axis, while still plotting Model Size on the x-axis. The caption still says "Target F1 vs. model size" — a mismatch with what the figure actually shows. All non-KD methods cluster near 92–99% source accuracy at ~6.2 MB. The ViT teacher (★) appears at ~100% source accuracy at a larger size, but since the ViT is the teacher and is not deployed, its presence here is confusing.</p>
+      <div class="still-box"><strong>Fix Required</strong>This figure needs a clear purpose. Option A: Plot <em>both</em> FP32 (6.25 MB) and INT8 (1.76 MB) points for the best-performing model to show the quantization trade-off — this actually illustrates something interesting. Option B: Create a scatter plot with Source Acc on x-axis and Target F1 on y-axis across all methods — this shows the accuracy-generalization frontier more meaningfully. Fix the caption to match what the figure shows.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-open">✗ Still Open</span>
+      <span class="item-title">Figure 8 (Communication Efficiency) — bar chart is better but has issues</span>
+    </div>
+    <div class="item-body">
+      <p>The communication cost figure has been changed from the overlapping line chart to a horizontal bar chart, which is an improvement. However, the values shown (all methods around 2500–3000 MB) suggest essentially identical communication costs across all methods. If this is genuinely the case, the figure still adds little value, and the caption's claim that "FedProx non-IID + KD incurs highest cost (~900 MB over 15 rounds)" in Section V-F conflicts with the bar chart showing ~3000 MB.</p>
+      <div class="still-box"><strong>Fix Required</strong>Verify and reconcile the numbers. If communication costs truly are nearly identical (since all methods use the same MobileNetV3 architecture), state this explicitly in text and remove the figure, replacing it with a small table or 1-sentence note. If there are real differences, fix the chart to show them clearly. A figure that requires explanation to understand is not a good figure.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-partial">△ Partial</span>
+      <span class="item-title">Writing style: lists still used in Results — needs prose conversion</span>
+    </div>
+    <div class="item-body">
+      <p>Section V-A still begins with "Key observations:" followed by plain text paragraphs, which is better than v1's numbered list. However Section VI-B still uses "Key findings:" as an italic subheader — this blog-style formatting should be removed. The Discussion section (VII) is well-written prose and reads much better.</p>
+      <div class="still-box"><strong>Fix Required</strong>Remove the "Key findings:" italic subheader in Section VI-B. Integrate those sentences naturally into the flowing paragraph. The "Key observations:" heading in V-A should also be removed and the observations folded into the paragraph flow.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-partial">△ Partial</span>
+      <span class="item-title">Experiment scale: still only 10 clients, no scalability analysis</span>
+    </div>
+    <div class="item-body">
+      <p>The paper still simulates only K=10 clients. The Limitations section acknowledges this ("practical IoT topologies orchestrate hundreds of heterogeneous sensor nodes"), but the experiments themselves do not address scalability. IEEE IoT-J reviewers will note the gap between the claim of an "IoT framework" and the 10-client simulation.</p>
+      <div class="still-box"><strong>Recommended (not blocking, but strongly suggested)</strong>Add at least one scalability experiment: run FedAvg non-IID (the best-performing FL method) with K = {10, 20, 50} clients and report how accuracy and convergence change. Even a small table or single figure showing this gives reviewers confidence the approach generalizes beyond the toy 10-client setting.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-partial">△ Partial</span>
+      <span class="item-title">KD ablation study: still absent — negative result needs deeper analysis</span>
+    </div>
+    <div class="item-body">
+      <p>The finding that KD hurts performance is actually a genuinely interesting and publishable result — but only if it is rigorously analyzed. The current paper reports it and offers an explanation (teacher overfits to source domain), but has no ablation to support this claim.</p>
+      <div class="still-box"><strong>Recommended</strong>Add a compact ablation table (can be small — 2×3 grid): temperature τ ∈ {2, 4, 8} × α ∈ {0.1, 0.3, 0.5}. Report target F1 at each setting. This lets you make a claim like "the KD performance drop is consistent across hyperparameter settings, confirming it is structural rather than tuning-related" — which is a much stronger scientific claim than the current "we tried one setting and it didn't work."</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-partial">△ Partial</span>
+      <span class="item-title">Abstract: inconsistent metric framing and some claims still unclear</span>
+    </div>
+    <div class="item-body">
+      <p>The revised abstract is better but has two issues. First, it says "our statistical analysis demonstrates that integrating Knowledge Distillation...mathematically worsens domain generalization" — the word "mathematically" is vague and informal for an abstract. Second, the abstract focuses heavily on what doesn't work (KD fails) rather than a positive framing of the contribution. The final sentence ("motivating the critical need for localized unsupervised domain adaptation") is good but appears abruptly.</p>
+      <div class="still-box"><strong>Suggested rewrite of final 2 sentences</strong>Replace "mathematically worsens" with "statistically significantly degrades." Add a sentence quantifying the best positive result: "The INT8-quantized student model achieves 14.47 ms inference at 69 FPS on a Samsung Galaxy A31, confirming practical IoT deployability." Then end with the future motivation sentence.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-partial">△ Partial</span>
+      <span class="item-title">Reference [23] appears to be fabricated — verify before submission</span>
+    </div>
+    <div class="item-body">
+      <p>Reference [23] is: "R. Polino, O. Pascanu, and D. Alisthar, 'Model compression via knowledge distillation for mobile networks,' Advances in Neural Information Processing Systems, 2018." The author name "Alisthar" is not a known NeurIPS author in this area, and the title does not match any NeurIPS 2018 paper. This looks like an AI-generated hallucinated reference. References [39] ("A. Gholami et al., 'Android neural networks api: An overview,' ACM Computing Surveys, 2021") and [40] ("D. Marat et al., 'Optimizing cpu inference with xnnpack,' Google AI Blog, 2020") should also be verified — the "Google AI Blog" is not a peer-reviewed venue and should either be replaced with a proper technical report citation or footnoted as a web resource.</p>
+      <div class="still-box"><strong>Fix Required</strong>Manually verify every reference before submission. For [23], the correct citation is likely: Polino, A., Pascanu, R., &amp; Alistarh, D. (2018). "Model compression via distillation and quantization." ICLR 2018. Search Google Scholar to confirm exact titles, authors, and venues for all added references. A fabricated reference is grounds for immediate rejection and damages your credibility.</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════ SECTION 3 — NEW ISSUES INTRODUCED ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="sec-num purple">03</span>
+    <h2>New Issues Introduced in This Revision</h2>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-new">⚡ New Issue</span>
+      <span class="item-title">Section numbering error: Introduction says "Section VI" for deployment, should be "Section V"</span>
+    </div>
+    <div class="item-body">
+      <p>The Introduction's paper organization paragraph says: <em>"Section VI validates edge deployment. Section VII interprets findings, and Section VIII concludes."</em> But in the actual PDF, Edge Deployment is Section VI, Discussion is VII, and Conclusion is VIII — so this seems consistent. However, the organization also skips "Section V" in the description, jumping from "Section IV presents experimental setup and results" directly to "Section VI validates edge deployment." <strong>Section V (Results) is not mentioned in the roadmap at all.</strong></p>
+      <div class="still-box"><strong>Fix</strong>Update the roadmap sentence to include Section V: "Section V presents results. Section VI validates edge deployment. Section VII discusses findings, and Section VIII concludes."</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-new">⚡ New Issue</span>
+      <span class="item-title">Related work language is now overly verbose and uses inflated vocabulary</span>
+    </div>
+    <div class="item-body">
+      <p>The expanded related work section (Section II) now over-corrects in the opposite direction — it uses unnecessarily complex vocabulary that reads as AI-generated padding rather than scholarly prose. Examples: <em>"yielding an exponential increase in sensory and visual data generated on-site"</em>, <em>"vast troves of high-resolution imagery"</em>, <em>"disruptive, privacy-preserving paradigm"</em>, <em>"massively heterogeneous"</em>, <em>"actualized IoT pipelines."</em> IEEE journal reviewers are experienced and will notice this style immediately. It also makes the paper harder to read.</p>
+      <div class="still-box"><strong>Fix</strong>Edit Section II for conciseness and natural academic voice. Replace: "yielding an exponential increase in sensory and visual data" → "generating large volumes of on-site imagery." Replace: "disruptive, privacy-preserving paradigm" → "privacy-preserving approach." Replace: "actualized IoT pipelines" → "practical IoT deployments." The goal is clarity, not impressiveness.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-new">⚡ New Issue</span>
+      <span class="item-title">Experimental Setup section uses bullet-list style formatting for datasets</span>
+    </div>
+    <div class="item-body">
+      <p>Section IV-A presents the datasets as a sequence of bold-label + colon sentences (<strong>PlantVillage (Source):</strong> 47,394 images...) and Section IV-C presents hyperparameters as a prose paragraph — this is inconsistent. More importantly, the dataset descriptions lack key details: what pre-processing was applied? What augmentation? How was the non-IID split validated? These details are needed for reproducibility.</p>
+      <div class="still-box"><strong>Fix</strong>Add 2–3 sentences on data preprocessing (resize dimensions, normalization, augmentation strategy) and clarify the non-IID split procedure (Dirichlet distribution? Class-based? What parameter controls heterogeneity?). Reviewers will ask if they cannot reproduce your data split.</div>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="item-head">
+      <span class="status-tag st-new">⚡ New Issue</span>
+      <span class="item-title">Figure captions on pages 7–8 lack subfigure labels and placement is poor</span>
+    </div>
+    <div class="item-body">
+      <p>Figures 4–9 are all dumped together on pages 7–8 without the analysis text they support. Fig. 4 shows three sub-panels (Source Domain Convergence, Target Domain Convergence, Source-Target Gap Over Time) but the caption only mentions source domain convergence. The subfigures are not labeled (a), (b), (c) and the caption doesn't describe all three panels.</p>
+      <div class="still-box"><strong>Fix</strong>Add subfigure labels (a), (b), (c) to Fig. 4 and update the caption to describe all three panels. Move figures closer to their corresponding text analysis (they should appear near the subsection that analyzes them, not all at the end).</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════ SECTION 4 — FINAL CHECKLIST ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="sec-num">04</span>
+    <h2>Updated Pre-Submission Checklist</h2>
+  </div>
+
+  <ul class="checklist">
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">References ≥ 40 (now: 41)</div><div class="cl-note">At the low end — add 4–6 more in Results/Discussion to reach 45–50</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">PlantDoc dataset properly cited as [2]</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Incorrect DistilBERT reference replaced</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">System architecture figure (Fig. 1) added</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Journal header corrected to IEEE IoT-J</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Duplicate Acknowledgment removed</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Related work expanded with IoT subsection and 30+ new references</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Prior-work comparison table (Table I) added</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Statistical significance tests (McNemar, t-test) added to Discussion</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">Equation (1) corrected to weight-averaging form</div></div></li>
+    <li class="cl-item"><span class="cl-icon">✅</span><div><div class="cl-text">IoT terminology and framing added throughout</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Results section V-B through V-G: empty stubs — MUST add content</div><div class="cl-note">Critical: paper appears unfinished without results analysis text</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">"Lower bound / Upper bound" labels still misleading in Fig. 2 caption</div><div class="cl-note">Reframe Local Only as "target-domain oracle" not upper bound</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Multi-seed runs (3–5 seeds) with mean ± std in Table II — still missing</div><div class="cl-note">Cannot publish a journal paper without reproducibility statistics</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Verify all new references are real — especially [23], [39], [40]</div><div class="cl-note">Fabricated references = immediate rejection + credibility damage</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Figure 7 caption says "Target F1 vs. model size" but shows Source Accuracy</div><div class="cl-note">Caption-figure mismatch must be corrected</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Section roadmap in Introduction omits mention of Section V (Results)</div><div class="cl-note">Easy 1-sentence fix</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Related work uses inflated, overly verbose language — tone down</div><div class="cl-note">"disruptive paradigm," "actualized IoT pipelines," "vast troves" etc.</div></div></li>
+    <li class="cl-item"><span class="cl-icon">⚠️</span><div><div class="cl-text">Fig. 4 subfigures unlabeled; all late figures lack analysis text nearby</div></div></li>
+    <li class="cl-item"><span class="cl-icon">🔵</span><div><div class="cl-text">KD ablation (τ × α grid) — still missing, strongly recommended</div><div class="cl-note">Would convert a negative result into a rigorous scientific finding</div></div></li>
+    <li class="cl-item"><span class="cl-icon">🔵</span><div><div class="cl-text">Scalability experiment (K = 10, 20, 50 clients) — still missing</div><div class="cl-note">Important for IoT-J credibility</div></div></li>
+    <li class="cl-item"><span class="cl-icon">🔵</span><div><div class="cl-text">Data preprocessing / augmentation details — add to Section IV-A</div></div></li>
+    <li class="cl-item"><span class="cl-icon">🔵</span><div><div class="cl-text">Fig. 1 caption: clarify teacher is only present during training, not inference</div></div></li>
+  </ul>
+  <p style="font-size:12.5px; color:var(--text-muted); margin-top:10px;">Legend: ✅ Done &nbsp;·&nbsp; ⚠️ Must fix before submission &nbsp;·&nbsp; 🔵 Strongly recommended</p>
+</div>
+
+
+<!-- ═══════════ SECTION 5 — PRIORITY ACTIONS ═══════════ -->
+<div class="section">
+  <div class="section-head">
+    <span class="sec-num">05</span>
+    <h2>Final Priority Action Plan</h2>
+  </div>
+
+  <div class="priority">
+    <h3>Must Do Before Any Submission (Blocking Issues)</h3>
+    <ol class="p-list">
+      <li><strong>Fill in Results subsections V-B through V-G</strong> with actual analysis paragraphs for each figure. This is the most visible sign the paper is incomplete.</li>
+      <li><strong>Run experiments with 3–5 random seeds.</strong> Update Table II with mean ± std. This is non-negotiable for IEEE journal publication.</li>
+      <li><strong>Fix the "Local Only" framing</strong> in Fig. 2 caption and anywhere else it appears: it is a target-domain oracle, not an upper bound for FL methods.</li>
+      <li><strong>Verify every new reference is real and correctly attributed.</strong> Manually check [23], [28], [36], [39], [40] on Google Scholar before submitting.</li>
+      <li><strong>Fix Fig. 7 caption</strong> — currently says "Target F1 vs. model size" but the figure shows Source Accuracy on y-axis.</li>
+      <li><strong>Add Section V to the Introduction roadmap paragraph.</strong></li>
+    </ol>
+  </div>
+
+  <div class="priority" style="background: #2a4a2a;">
+    <h3 style="color:#c8e8c0;">Strongly Recommended (High Impact on Acceptance)</h3>
+    <ol class="p-list">
+      <li><strong>Tone down the related work language</strong> — remove inflated vocabulary that signals AI-generated text to experienced reviewers.</li>
+      <li><strong>Add KD hyperparameter ablation</strong> (τ × α grid) in a small table. Converts your negative finding into a rigorous contribution.</li>
+      <li><strong>Add scalability experiment</strong> with K ∈ {10, 20, 50} for the best FL method to justify IoT-J's large-scale IoT claim.</li>
+      <li><strong>Add data preprocessing details</strong> (resize, normalization, augmentation) to the Datasets subsection for reproducibility.</li>
+      <li><strong>Remove the "Key findings:" and "Key observations:" italic headers</strong> in Sections V and VI — replace with natural prose flow.</li>
+    </ol>
+  </div>
+</div>
+
+
+<div class="footer">
+  Revision Review Report v2 · IEEE IoT-J Submission · May 2026 · 8-page PDF analyzed against v1 recommendations
+</div>
+
+</body>
+</html>

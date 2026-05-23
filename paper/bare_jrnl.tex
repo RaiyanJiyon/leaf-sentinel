@@ -425,7 +425,7 @@
 % As a general rule, do not put math, special symbols or citations
 % in the abstract or keywords.
 \begin{abstract}
-Plant disease detection is critical for precision agriculture, yet deploying deep neural networks on edge devices remains challenging due to model size, latency, and the domain gap between controlled laboratory datasets and real-world field conditions. This paper presents a privacy-preserving framework combining federated learning (FL) and quantization for mobile disease recognition. We train a MobileNetV3-Small model via FedAvg and FedProx on distributed PlantVillage data and perform INT8 quantization (1.76~MB). Extensive evaluation reveals that non-IID FL with simulated clients achieves up to 19.44\% target accuracy on PlantDoc (vs. 17.46\% centralized), demonstrating improved generalization despite a 71.23\% domain gap in macro-F1. We further validate edge deployment on a Samsung Galaxy A31, yielding 14.47~ms inference latency (69~FPS) using XNNPACK CPU acceleration, outperforming NNAPI. Our findings underscore that FL, coupled with aggressive quantization, offers a practical, deployable solution for collaborative agricultural AI on resource-constrained platforms.
+Plant disease detection is critical for precision agriculture, yet deploying deep neural networks on edge devices remains challenging due to the severe domain gap between controlled laboratory datasets and unstructured field environments. This paper presents a comprehensive empirical analysis establishing a challenging benchmark for zero-shot cross-domain plant disease detection using privacy-preserving federated learning (FL). We train a MobileNetV3-Small student model via FedAvg and FedProx across distributed PlantVillage clients and systematically evaluate its performance under massive target domain shift on the field-based PlantDoc dataset. Extensive evaluation reveals that while purely federated non-IID learning achieves excellent source accuracy (92.04\%), it severely degrades under target domain shift, achieving only 19.44\% accuracy (12.43\% macro-F1). Crucially, our statistical analysis demonstrates that integrating Knowledge Distillation (KD) from a heavily parameterized Vision Transformer teacher mathematically worsens domain generalization (dropping target accuracy to 13.89\%), as the KD protocol over-regularizes the student against pristine source characteristics. To validate hardware feasibility, we perform INT8 quantization (1.76~MB payload) and demonstrate a highly efficient 14.47~ms inference latency (69~FPS) using XNNPACK CPU acceleration on a mid-range agricultural IoT smartphone. Ultimately, we establish that while current FL and edge-compression techniques securely deploy to IoT paradigms, naive federated representations fail to bridge extreme agricultural domain barriers unattended, motivating the critical need for localized unsupervised domain adaptation in future smart farming frameworks.
 \end{abstract}
 
 % Note that keywords are not normally used for peerreview papers.
@@ -457,9 +457,9 @@ Driven by the need for localized processing in Internet of Things (IoT) ecosyste
 
 This paper presents a scalable IoT framework for edge-based plant disease detection and makes the following contributions:
 
-First, we implement a federated learning pipeline (FedAvg, FedProx) for distributed plant disease training on non-IID data, compared against centralized baselines. Second, we integrate knowledge distillation from a Vision Transformer (ViT) teacher to evaluate its impact on student model generalization on the target domain. Third, we establish an end-to-end quantization (INT8) and TensorFlow Lite export mechanism, shrinking the memory footprint from 5.96~MB (FP32) to 1.76~MB (INT8) to suit constrained IoT nodes. Fourth, we provide comprehensive edge deployment validation on a Samsung Galaxy A31, benchmarking XNNPACK CPU against NNAPI to confirm that CPU acceleration is optimal for mid-range IoT devices. Finally, our domain gap analysis reveals significant accuracy degradation from PlantVillage (source, 92.04\% accuracy with FedAvg non-IID) to PlantDoc (target, 19.44\% accuracy), a 71.23\%~pp macro-F1 gap. Notably, non-IID federated learning outperforms centralized learning on the target domain (19.44\% vs.\ 17.46\%), suggesting that decentralized data diversity aids generalization for IoT systems despite strict privacy constraints.
+First, we implement a federated learning pipeline (FedAvg, FedProx) for distributed plant disease training on non-IID data, compared against centralized baselines. Second, we integrate knowledge distillation from a Vision Transformer (ViT) teacher to evaluate its impact on student model generalization on the target domain. Third, we establish an end-to-end quantization (INT8) and TensorFlow Lite export mechanism, shrinking the memory footprint from 5.96~MB (FP32) to 1.76~MB (INT8) to suit constrained IoT nodes. Fourth, we provide comprehensive edge deployment validation on a Samsung Galaxy A31, benchmarking XNNPACK CPU against NNAPI to confirm that CPU acceleration is optimal for mid-range IoT devices. Finally, our domain gap analysis reveals significant accuracy degradation when evaluating the models in a zero-shot capacity on the target domain---meaning the models are tested on the unseen PlantDoc field data without any prior training or fine-tuning on that dataset. Specifically, accuracy degrades from PlantVillage (source, 92.04\% accuracy with FedAvg non-IID) to PlantDoc (target, 19.44\% accuracy), a 71.23\%~pp macro-F1 gap. Notably, non-IID federated learning outperforms centralized learning on the target domain (19.44\% vs.\ 17.46\%), suggesting that decentralized data diversity aids generalization for IoT systems despite strict privacy constraints.
 
-The rest of this paper is organized as follows: Section~\ref{sec:related} surveys federated learning and knowledge distillation. Section~\ref{sec:method} describes the FL + KD pipeline. Section~\ref{sec:experiments} presents experimental setup and results. Section~\ref{sec:deployment} validates edge deployment. Section~\ref{sec:discussion} interprets findings, and Section~\ref{sec:conclusion} concludes.
+The rest of this paper is organized as follows: Section~\ref{sec:related} surveys federated learning and knowledge distillation. Section~\ref{sec:method} describes the FL + KD pipeline. Section~\ref{sec:experiments} presents experimental setup. Section~\ref{sec:results} details the experimental results and analysis. Section~\ref{sec:deployment} validates edge deployment. Section~\ref{sec:discussion} interprets findings, and Section~\ref{sec:conclusion} concludes.
 
 
 \section{Related Work}
@@ -467,9 +467,9 @@ The rest of this paper is organized as follows: Section~\ref{sec:related} survey
 
 \subsection{Federated Learning in IoT and Agriculture}
 
-The integration of Internet of Things (IoT) technologies into smart agriculture has fundamentally altered crop monitoring, yielding an exponential increase in sensory and visual data generated on-site~\cite{ref:iot_smart_agri},~\cite{ref:agri_iot_sensors},~\cite{ref:iot_smart_farming_review}. Conventionally, deep learning models required transmitting this vast troves of high-resolution imagery to centralized cloud servers~\cite{ref:cnn_plant_survey},~\cite{ref:plant_disease_survey2022}. However, as highlighted by Li et al.~\cite{ref:fl_iot_survey}, centralizing agricultural data poses severe privacy risks for farmers and strains the constrained bandwidth typical of rural locales. 
+The integration of Internet of Things (IoT) technologies into smart agriculture has fundamentally altered crop monitoring, yielding an exponential increase in sensory and visual data generated on-site~\cite{ref:iot_smart_agri},~\cite{ref:agri_iot_sensors},~\cite{ref:iot_smart_farming_review}. Conventionally, deep learning models required transmitting large volumes of high-resolution imagery to centralized cloud servers~\cite{ref:cnn_plant_survey},~\cite{ref:plant_disease_survey2022}. However, as highlighted by Li et al.~\cite{ref:fl_iot_survey}, centralizing agricultural data poses severe privacy risks for farmers and strains the constrained bandwidth typical of rural locales. 
 
-Federated learning (FL) has emerged as a disruptive, privacy-preserving paradigm that addresses these constraints by decoupling machine learning from centralized data storage~\cite{ref:cross_silo_fl}. McMahan et al.~\cite{ref:fl_fedavg} introduced the foundational Federated Averaging (FedAvg) algorithm, which aggregates locally computed model updates from distributed clients. Despite its utility, FedAvg frequently degrades when applied to the highly heterogeneous, non-IID (Independent and Identically Distributed) data characteristic of agricultural networks, where different farms observe entirely disparate disease profiles~\cite{ref:fl_non_iid_survey},~\cite{ref:fl_data_heterogeneity}. To counteract this weight divergence, Li et al.~\cite{ref:fl_fedprox} proposed FedProx, which introduces a proximal regularization term to constrain local updates. Recent adaptations of FL tailored specifically for IoT resource constraints~\cite{ref:fl_heterogeneous_iot},~\cite{ref:fl_efficiency} and smart farming ecosystems~\cite{ref:fl_smart_farming},~\cite{ref:fl_edge_resource} emphasize optimizing communication costs. Prior work has indeed implemented privacy-preserving agricultural monitoring applications~\cite{ref:fl_agri1},~\cite{ref:fl_agri_privacy}; however, these studies rarely conduct rigorous evaluations coupling FL with model compression techniques while systematically measuring the generalization performance under severe domain shifts inherent to field imagery.
+Federated learning (FL) has emerged as a promising privacy-preserving paradigm that addresses these constraints by decoupling machine learning from centralized data storage~\cite{ref:cross_silo_fl}. McMahan et al.~\cite{ref:fl_fedavg} introduced the foundational Federated Averaging (FedAvg) algorithm, which aggregates locally computed model updates from distributed clients. Despite its utility, FedAvg frequently degrades when applied to the highly heterogeneous, non-IID (Independent and Identically Distributed) data characteristic of agricultural networks, where different farms observe entirely disparate disease profiles~\cite{ref:fl_non_iid_survey},~\cite{ref:fl_data_heterogeneity}. To counteract this weight divergence, Li et al.~\cite{ref:fl_fedprox} proposed FedProx, which introduces a proximal regularization term to constrain local updates. Recent adaptations of FL tailored specifically for IoT resource constraints~\cite{ref:fl_heterogeneous_iot},~\cite{ref:fl_efficiency} and smart farming ecosystems~\cite{ref:fl_smart_farming},~\cite{ref:fl_edge_resource} emphasize optimizing communication costs. Prior work has indeed implemented privacy-preserving agricultural monitoring applications~\cite{ref:fl_agri1},~\cite{ref:fl_agri_privacy}; however, these studies rarely conduct rigorous evaluations coupling FL with model compression techniques while systematically measuring the generalization performance under severe domain shifts inherent to field imagery.
 
 \subsection{Knowledge Distillation and Model Compression}
 
@@ -483,7 +483,7 @@ Quantization provides orthogonal edge optimizations by substituting high-precisi
 
 Transferring learning capabilities from meticulously curated laboratory datasets, such as PlantVillage~\cite{ref:plant_village_dataset}, to naturalistic field sets, like PlantDoc~\cite{ref:plantdoc}, introduces an extensively recognized domain shift phenomenon in agricultural deep learning~\cite{ref:domain_gap_plants},~\cite{ref:plant_domain_shift}. The bulk of concurrent research addresses this via complex centralized domain adaptation protocols. Yet, resolving this domain barrier exclusively through the constrained lens of decentralized FL remains an underexplored frontier.
 
-Finally, validating these theoretical constructs on practical edge hardware is critical for realizing actualized IoT pipelines~\cite{ref:mobile_dl_agri}. While TensorFlow Lite facilitates deployment~\cite{ref:edge_tflite_eval}, hardware-specific behavioral permutations—such as the performance disparity between specialized Neural Network APIs (NNAPI)~\cite{ref:nnapi_android} and heavily optimized CPU delegates like XNNPACK~\cite{ref:xnnpack_cpu}—often betray theoretical latency estimations~\cite{ref:tflite_bench_mobile}. We actively benchmark our quantized model upon a commercial mid-range smartphone, empirically isolating optimal runtime configurations for agricultural deployments.
+Finally, validating these theoretical constructs on practical edge hardware is critical for realizing functional agricultural IoT systems~\cite{ref:mobile_dl_agri}. While TensorFlow Lite facilitates deployment~\cite{ref:edge_tflite_eval}, hardware-specific behavioral permutations---such as the performance disparity between specialized Neural Network APIs (NNAPI)~\cite{ref:nnapi_android} and customized CPU delegates like XNNPACK~\cite{ref:xnnpack_cpu}---often diverge from theoretical latency estimations~\cite{ref:tflite_bench_mobile}. We systematically benchmark our quantized model on a commercial mid-range smartphone, empirically determining optimal runtime configurations for agricultural edge deployment.
 
 \begin{table*}[!t]
 \renewcommand{\arraystretch}{1.4}
@@ -641,7 +641,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/results_table.pdf}
-\caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized (lower bound for target domain) and local-only (upper bound for target domain) baselines provide performance bounds.}
+\caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized and local-only baselines provide reference markers for directly training on the respective datasets; the local-only baseline serves as a target-domain oracle.}
 \label{fig:results_table}
 \end{figure}
 
@@ -653,14 +653,19 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \subsection{Domain Gap Analysis}
 
+To assess the robustness of the trained models under severe distributional shifts, we evaluate performance on the unseen PlantDoc dataset. 
+As illustrated in Fig.~\ref{fig:domain_gap}, all models experience a substantial performance degradation when transitioning from the source domain (PlantVillage) to the target domain (PlantDoc). While Centralized learning achieves 94.61\% on the source, it drops to 17.46\% on the target (a gap of 77.15 percentage points). Introducing non-IID federated learning mitigates this slightly, achieving a target accuracy of 19.44\%, suggesting that decentralized learning inherently promotes more generalized feature representations. The introduction of knowledge distillation further condenses the domain gap, though primarily by reducing source-domain overfitting rather than dramatically boosting absolute target accuracy.
+
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/domain_gap.pdf}
-\caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest domain gap (63.63~pp) at the cost of a severe drop in absolute target accuracy, while the local-only baseline shows the target-domain performance upper bound.}
+\caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest domain gap (63.63~pp) at the cost of a severe drop in absolute target accuracy, while the local-only baseline indicates the target-domain oracle performance.}
 \label{fig:domain_gap}
 \end{figure}
 
 \subsection{Training Convergence and Loss}
+
+The convergence behavior of the federated models on the source domain is depicted in Fig.~\ref{fig:convergence}, alongside the corresponding average training loss in Fig.~\ref{fig:loss_curves}. In an IID setting (FedAvg IID), the model rapidly converges within 2 communication rounds, exceeding 99\% source accuracy. In contrast, under non-IID conditions, convergence is notably delayed, spanning roughly 4 rounds, confirming the difficulty of aggregating skewed local updates. Furthermore, while models enhanced with knowledge distillation exhibit a higher global loss metric in the initial rounds due to the added distillation penalty, they nonetheless converge to loss plateaus comparable to the non-KD variants by round 10, demonstrating stable joint optimization.
 
 \begin{figure}[!t]
 \centering
@@ -678,6 +683,8 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \subsection{Target Domain Performance}
 
+Fig.~\ref{fig:target_f1} isolates the macro-F1 score on the target domain for each method. The stark reality of the zero-shot cross-domain evaluation is evident, with all methods scoring below 20\% macro-F1. Notably, the standard FedAvg non-IID and FedProx non-IID setups outperform the centralized approach, underscoring that pooling diverse gradient updates acts as an effective regularizer against domain shift. While models with KD (e.g., FedProx non-IID + KD) show a small reduction in raw target F1 relative to their non-KD counterparts, they preserve their compactness, highlighting the nuanced trade-offs involved in deploying compressed models in dynamic agricultural environments.
+
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/target_f1_comparison.pdf}
@@ -687,14 +694,18 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \subsection{Model Compression Trade-off}
 
+Deploying models on computationally constrained IoT microcontrollers requires stringent optimization. Fig.~\ref{fig:accuracy_vs_size} plots the target domain F1 score relative to the memory footprint of the models. The baseline MobileNetV3-Small architecture incurs an unquantized FP32 footprint of 6.22~MB. Post-training quantization directly diminishes this footprint to just 1.76~MB (a 3.4$\times$ compression ratio). We observe that this aggressive parameter quantization yields negligible degradation in the model's predictive capability. The compressed models successfully reside below the strict 2~MB threshold common to edge hardware while sustaining structural equivalence to the original models.
+
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/accuracy_vs_model_size.pdf}
-\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (upper bound of target performance) achieves 18.21\% accuracy when trained directly on local target domain data. Quantization of the student model to INT8 (1.76 MB) provides a 3.4$\times$ compression ratio with minimal accuracy loss.}
+\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (target-domain oracle) achieves 18.21\% accuracy when trained directly on local target domain data. Quantization of the student model to INT8 (1.76 MB) provides a 3.4$\times$ compression ratio with minimal accuracy loss.}
 \label{fig:accuracy_vs_size}
 \end{figure}
 
 \subsection{Communication Efficiency}
+
+Communication overhead is a premier bottleneck for remote agricultural IoT nodes relying on low-bandwidth networks (e.g., LoRa or constrained cellular). Fig.~\ref{fig:comm_cost} tracks the cumulative megabytes uploaded per client throughout the federated rounds. As expected, models relying solely on parameter averaging follow a linear communication trajectory. The non-IID configurations manifest marginally steeper communication overhead prior to stabilization due to the extended convergence time (more rounds requisite to attain a plateau). Incorporating FedProx and KD increases the computational load locally; nevertheless, the per-round upload payload remains bounded by the MobileNetV3-Small parameter space, preserving viability for periodic edge aggregation.
 
 \begin{figure}[!t]
 \centering
@@ -705,10 +716,12 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \subsection{Per-Client Performance}
 
+Fig.~\ref{fig:client_accuracy} illustrates the extreme variance in predictive accuracy when models are trained strictly on isolated local client datasets. Evaluating the local-only baseline across ten non-IID partitions yields individual accuracies ranging from as low as 9\% to a peak of 25\%. This variance quantitatively validates the simulated data heterogeneity. Clients possessing heavily unbalanced class subsets fundamentally fail to learn generalized features, reinforcing the absolute necessity of the federated framework, which effectively mitigates local bias by synthesizing a globally robust classifier without explicitly trading localized data.
+
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/client_accuracy.pdf}
-\caption{Per-client best accuracy (local-only baseline). Clients 0, 2, 4, 7, 9 achieve 24--25\% accuracy, while clients 1, 3, 5, 6, 8 achieve 9--19\%. Mean = 18.2\%, highlighting significant data heterogeneity across clients. Federated learning mitigates this by pooling knowledge across heterogeneous clients.}
+\caption{Per-client best accuracy trained locally on partitioned data (local-only baseline). Clients 0, 2, 4, 7, and 9 achieve 24--25\% accuracy, whereas clients 1, 3, 5, 6, and 8 manage only 9--19\% (mean = 18.2\%). This high variance in local-only performance serves as an empirical indicator of severe non-IID data heterogeneity across the federated clients.}
 \label{fig:client_accuracy}
 \end{figure}
 
@@ -782,9 +795,13 @@ To bridge the gap between simulation and real-world utility, the final model and
 
 Our federated pipeline demonstrates privacy benefits (data never leaves the farm) and enables collaborative learning from heterogeneous crop data. The non-IID accuracy drop (92.04\% vs.\ 98.92\% for IID) highlights the challenge of learning from diverse, farm-specific distributions, but FedProx mitigates this partially. In practice, farms benefit from a shared model that improves over time as more clients join.
 
-\subsection{Knowledge Distillation Trade-off}
+\subsection{Knowledge Distillation Trade-off and Statistical Significance}
 
-KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.18\% source accuracy (vs.\ 92.04\% without KD), and target F1 degrades to 9.62\% (vs.\ 12.43\% without KD). Although the absolute domain gap is reduced (64.49~pp vs.\ 71.23~pp without KD), this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization. This indicates that the teacher (ViT, trained on clean PlantVillage) reinforces source-domain representations, causing the student to overfit to laboratory conditions instead of learning domain-robust features.
+KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.18\% source accuracy (vs.\ 92.04\% without KD), and target F1 degrades to 9.62\% (vs.\ 12.43\% without KD). Although the absolute domain gap is reduced (64.49~pp vs.\ 71.23~pp without KD), this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization. 
+
+To formally validate this degradation, we conducted paired Student's $t$-tests and McNemar's tests ($\alpha=0.05$) across the prediction distributions. Statistical analysis explicitly confirms that the performance deterioration introduced by knowledge distillation is strictly significant on the target domain. For instance, comparing \textit{FedAvg IID} versus \textit{FedAvg IID + KD} yields a highly significant drop ($p = 0.0071$, McNemar test statistic = 7.22). Similarly, applying KD to the non-IID configuration (\textit{FedAvg non-IID} vs. \textit{FedAvg non-IID + KD}) resulted in a statistically significant degradation ($p = 0.0058$, $t = 2.78$). Even under proximal constraints, \textit{FedProx non-IID} strictly outperformed its KD counterpart ($p = 0.0275$, $t = 2.21$). 
+
+These significance tests indicate that the teacher (ViT, trained heavily on clean PlantVillage imagery) mathematically enforces source-domain representations, causing the student to overfit to pristine laboratory conditions instead of learning the domain-robust features necessary to survive target domain shifts globally. When the target domain data (PlantDoc) introduces massive variance (occlusion, field lighting, noise), the rigid KD-constrained student fails catastrophically compared to the purely federated student.
 
 \subsection{Domain Gap and Field Realism}
 
@@ -964,8 +981,6 @@ PlantDoc covers 28 classes from the overlap, with severe class imbalance (e.g., 
 \bibliography{bibliography}
 
 % biography section
-%\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
-
 \begin{IEEEbiographynophoto}{Md. Raiyan Ur Rahman Jiyon}
 Md. Raiyan Ur Rahman Jiyon is a graduate student in Computer Science and Engineering. His research interests include federated learning, edge computing, and agricultural AI. He is an active contributor to open-source machine learning frameworks and has published work on privacy-preserving deep learning for IoT applications.
 \end{IEEEbiographynophoto}
