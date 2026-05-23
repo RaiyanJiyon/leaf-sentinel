@@ -463,21 +463,44 @@ The rest of this paper is organized as follows: Section~\ref{sec:related} survey
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Federated Learning for Agricultural AI}
+\subsection{Federated Learning in IoT and Agriculture}
 
-Federated learning has emerged as a privacy-preserving alternative to centralized training. McMahan et al.~\cite{ref:fl_fedavg} introduced FedAvg, which aggregates locally-trained models. Li et al.~\cite{ref:fl_fedprox} proposed FedProx to address non-IID data heterogeneity. In agriculture, FL has been explored for crop yield prediction and disease classification~\cite{ref:fl_agri1}, but comprehensive comparison of FL algorithms with knowledge distillation on plant disease benchmarks is limited.
+The integration of Internet of Things (IoT) technologies into smart agriculture has fundamentally altered crop monitoring, yielding an exponential increase in sensory and visual data generated on-site~\cite{ref:iot_smart_agri},~\cite{ref:agri_iot_sensors},~\cite{ref:iot_smart_farming_review}. Conventionally, deep learning models required transmitting this vast troves of high-resolution imagery to centralized cloud servers~\cite{ref:cnn_plant_survey},~\cite{ref:plant_disease_survey2022}. However, as highlighted by Li et al.~\cite{ref:fl_iot_survey}, centralizing agricultural data poses severe privacy risks for farmers and strains the constrained bandwidth typical of rural locales. 
+
+Federated learning (FL) has emerged as a disruptive, privacy-preserving paradigm that addresses these constraints by decoupling machine learning from centralized data storage~\cite{ref:cross_silo_fl}. McMahan et al.~\cite{ref:fl_fedavg} introduced the foundational Federated Averaging (FedAvg) algorithm, which aggregates locally computed model updates from distributed clients. Despite its utility, FedAvg frequently degrades when applied to the highly heterogeneous, non-IID (Independent and Identically Distributed) data characteristic of agricultural networks, where different farms observe entirely disparate disease profiles~\cite{ref:fl_non_iid_survey},~\cite{ref:fl_data_heterogeneity}. To counteract this weight divergence, Li et al.~\cite{ref:fl_fedprox} proposed FedProx, which introduces a proximal regularization term to constrain local updates. Recent adaptations of FL tailored specifically for IoT resource constraints~\cite{ref:fl_heterogeneous_iot},~\cite{ref:fl_efficiency} and smart farming ecosystems~\cite{ref:fl_smart_farming},~\cite{ref:fl_edge_resource} emphasize optimizing communication costs. Prior work has indeed implemented privacy-preserving agricultural monitoring applications~\cite{ref:fl_agri1},~\cite{ref:fl_agri_privacy}; however, these studies rarely conduct rigorous evaluations coupling FL with model compression techniques while systematically measuring the generalization performance under severe domain shifts inherent to field imagery.
 
 \subsection{Knowledge Distillation and Model Compression}
 
-Hinton et al.~\cite{ref:kd_original} pioneered knowledge distillation (KD), whereby a large teacher model guides training of a compact student model. Recent work has combined KD with federated learning for NLP and computer vision~\cite{ref:kd_fl_fusion}. For plant disease detection, prior work~\cite{ref:plantdisease_kd} shows KD improves accuracy on constrained models, but the interaction between KD and FL under domain shift is underexplored.
+Deploying robust classifiers onto low-power edge nodes necessitates aggressive model compression~\cite{ref:edge_ai_survey},~\cite{ref:edge_computing_agri}. Hinton et al.~\cite{ref:kd_original} originally formalized knowledge distillation (KD), a paradigm wherein a high-capacity teacher model transfers its learned representations to a compact student architecture. Contemporary developments have heavily explored adapting KD to compress models engineered specifically for mobile networks~\cite{ref:kd_mobile_networks},~\cite{ref:mobilenetv3}, and have integrated KD to elevate edge computing infrastructures~\cite{ref:kd_iot}, \cite{ref:kd_survey_comprehensive}.
 
-\subsection{Domain Adaptation and Transfer Learning}
+Within computer vision, the synergistic integration of KD and FL is an active area of investigation~\cite{ref:kd_fl_fusion},~\cite{ref:kd_fl_synergy}. In the domain of agricultural diagnostics, studies demonstrate that KD efficiently retains predictive accuracy when porting capabilities to structurally constrained student networks~\cite{ref:plantdisease_kd}. Moreover, specialized variants like cross-domain knowledge distillation~\cite{ref:kd_cross_domain} have been formulated to bolster resistance against domain discrepancies. We extend this line of inquiry by empirically observing how deploying a robust Vision Transformer (ViT) teacher~\cite{ref:vit_dosovitskiy} influences the structural generalization capabilities of an FL-trained MobileNetV3 student when subjected to massive target domain drift.
 
-The domain gap between laboratory (PlantVillage) and field (PlantDoc) images is a known challenge~\cite{ref:domain_gap_plants}. Domain adaptation techniques (e.g., adversarial training, self-supervised learning) have been proposed, but few studies combine domain adaptation with FL + KD + edge quantization in an end-to-end pipeline.
+Quantization provides orthogonal edge optimizations by substituting high-precision floating-point parameters (FP32) with lower-bit representations (e.g., INT8)~\cite{ref:quantization_survey}. While integrating quantization directly into the federated pipeline has demonstrated robust communication-efficiency and latency improvements~\cite{ref:fl_quantization}, our end-to-end framework benchmarks the concrete latency-accuracy trade-offs elicited by applying post-training INT8 quantization to an FL-derived model targeted for real-world agricultural IoT nodes.
 
-\subsection{Edge Deployment of Deep Learning}
+\subsection{Domain Adaptation and Edge Deployment}
 
-TensorFlow Lite and ONNX Runtime enable mobile inference. Studies on model quantization (INT8, dynamic) show substantial size reduction with minimal accuracy loss~\cite{ref:quantization_survey}. Recent benchmarks on devices like Raspberry Pi and mid-range smartphones reveal that XNNPACK CPU delegation often outperforms GPU/NPU delegation on older hardware~\cite{ref:tflite_bench_mobile}. Our work extends this to plant disease detection on a real mid-range device.
+Transferring learning capabilities from meticulously curated laboratory datasets, such as PlantVillage~\cite{ref:plant_village_dataset}, to naturalistic field sets, like PlantDoc~\cite{ref:plantdoc}, introduces an extensively recognized domain shift phenomenon in agricultural deep learning~\cite{ref:domain_gap_plants},~\cite{ref:plant_domain_shift}. The bulk of concurrent research addresses this via complex centralized domain adaptation protocols. Yet, resolving this domain barrier exclusively through the constrained lens of decentralized FL remains an underexplored frontier.
+
+Finally, validating these theoretical constructs on practical edge hardware is critical for realizing actualized IoT pipelines~\cite{ref:mobile_dl_agri}. While TensorFlow Lite facilitates deployment~\cite{ref:edge_tflite_eval}, hardware-specific behavioral permutations—such as the performance disparity between specialized Neural Network APIs (NNAPI)~\cite{ref:nnapi_android} and heavily optimized CPU delegates like XNNPACK~\cite{ref:xnnpack_cpu}—often betray theoretical latency estimations~\cite{ref:tflite_bench_mobile}. We actively benchmark our quantized model upon a commercial mid-range smartphone, empirically isolating optimal runtime configurations for agricultural deployments.
+
+\begin{table*}[!t]
+\renewcommand{\arraystretch}{1.4}
+\caption{Comparison of Proposed Framework against Prior Literature in Plant Disease Detection}
+\label{tab:related_work_comparison}
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Study} & \textbf{Federated Learning} & \textbf{Knowledge Distillation} & \textbf{Quantization} & \textbf{Cross-Domain Eval} & \textbf{Real Edge Hardware Benchmarking} \\
+\hline
+Mohanty et al. (2016)~\cite{ref:plant_village_dataset} & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+Thakur et al. (2022)~\cite{ref:plantdisease_kd} & $\times$ & \checkmark & $\times$ & $\times$ & $\times$ \\
+Wang et al. (2021)~\cite{ref:fl_agri1} & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ \\
+Wang et al. (2022)~\cite{ref:plant_domain_shift} & $\times$ & $\times$ & $\times$ & \checkmark & $\times$ \\
+Duraisamy et al. (2021)~\cite{ref:fl_smart_farming} & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ \\
+\textbf{Our Framework} & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\end{tabular}
+\end{table*}
 
 
 \section{Method}
