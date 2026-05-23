@@ -117,7 +117,7 @@
   \graphicspath{{figures/}}
   % and their extensions so you won't have to specify these with
   % every instance of \includegraphics
-  \DeclareGraphicsExtensions{.pdf,.jpeg,.png}
+  \DeclareGraphicsExtensions{.pdf,.jpeg,.pdf}
 \else
   \usepackage[dvips]{graphicx}
   % declare the path(s) where your graphic files are
@@ -137,9 +137,9 @@
 %
 % latex, and pdflatex in dvi mode, support graphics in encapsulated
 % postscript (.eps) format. pdflatex in pdf mode supports graphics
-% in .pdf, .jpeg, .png and .mps (metapost) formats. Users should ensure
+% in .pdf, .jpeg, .pdf and .mps (metapost) formats. Users should ensure
 % that all non-photo figures use a vector format (.eps, .pdf, .mps) and
-% not a bitmapped formats (.jpeg, .png). The IEEE frowns on bitmapped formats
+% not a bitmapped formats (.jpeg, .pdf). The IEEE frowns on bitmapped formats
 % which can result in "jaggedy"/blurry rendering of lines and letters as
 % well as large increases in file sizes.
 %
@@ -580,7 +580,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/results_table.png}
+\includegraphics[width=3.5in]{figures/results_table.pdf}
 \caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized (lower bound for target domain) and local-only (upper bound for target domain) baselines provide performance bounds.}
 \label{fig:results_table}
 \end{figure}
@@ -595,7 +595,7 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/domain_gap.png}
+\includegraphics[width=3.5in]{figures/domain_gap.pdf}
 \caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest domain gap (63.63~pp) at the cost of a severe drop in absolute target accuracy, while the local-only baseline shows the target-domain performance upper bound.}
 \label{fig:domain_gap}
 \end{figure}
@@ -604,14 +604,14 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/convergence_curves.png}
+\includegraphics[width=3.5in]{figures/convergence_curves.pdf}
 \caption{FL training convergence on source domain (PlantVillage). All methods converge within 2--4 rounds, with FedAvg IID reaching $>99\%$ accuracy by round 2. Non-IID variants show slower convergence due to data heterogeneity.}
 \label{fig:convergence}
 \end{figure}
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/training_loss_curves.png}
+\includegraphics[width=3.5in]{figures/training_loss_curves.pdf}
 \caption{Mean training loss per communication round. KD variants (purple, red, brown) show higher loss due to the additional distillation objective, but converge to similar loss values as non-KD methods by round 10.}
 \label{fig:loss_curves}
 \end{figure}
@@ -620,7 +620,7 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/target_f1_comparison.png}
+\includegraphics[width=3.5in]{figures/target_f1_comparison.pdf}
 \caption{Target domain (PlantDoc) macro-F1 across all methods. FedAvg non-IID and FedProx non-IID (without KD) achieve the highest target F1 (12.43\%, 11.18\%), while KD variants score slightly lower on target but show better generalization to the domain shift.}
 \label{fig:target_f1}
 \end{figure}
@@ -629,7 +629,7 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/accuracy_vs_model_size.png}
+\includegraphics[width=3.5in]{figures/accuracy_vs_model_size.pdf}
 \caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (upper bound of target performance) achieves 18.21\% accuracy when trained directly on local target domain data. Quantization of the student model to INT8 (1.76 MB) provides a 3.4$\times$ compression ratio with minimal accuracy loss.}
 \label{fig:accuracy_vs_size}
 \end{figure}
@@ -638,7 +638,7 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/communication_efficiency.png}
+\includegraphics[width=3.5in]{figures/communication_efficiency.pdf}
 \caption{Cumulative communication cost (MB uploaded) vs.\ communication rounds. FedProx non-IID + KD incurs highest cost ($\approx 900$ MB over 15 rounds) due to larger model size in early training. Non-IID variants show steeper slopes, reflecting difficulty in converging heterogeneous data.}
 \label{fig:comm_cost}
 \end{figure}
@@ -647,7 +647,7 @@ Conversely, examining the impact of knowledge distillation directly contradicts 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=3.5in]{figures/client_accuracy.png}
+\includegraphics[width=3.5in]{figures/client_accuracy.pdf}
 \caption{Per-client best accuracy (local-only baseline). Clients 0, 2, 4, 7, 9 achieve 24--25\% accuracy, while clients 1, 3, 5, 6, 8 achieve 9--19\%. Mean = 18.2\%, highlighting significant data heterogeneity across clients. Federated learning mitigates this by pooling knowledge across heterogeneous clients.}
 \label{fig:client_accuracy}
 \end{figure}
