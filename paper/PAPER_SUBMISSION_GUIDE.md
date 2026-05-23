@@ -16,7 +16,7 @@ The manuscript (`main.tex`) contains the following sections:
 
 1. **Abstract** (~150 words)
    - High-level overview of FL + KD for plant disease on edge devices
-   - Key results: 14.47ms latency on Galaxy A31, 74.03% target accuracy, 11.23pp domain gap
+   - Key results: 14.47ms latency on Galaxy A31, 19.44% target accuracy (without KD) / 13.89% (with KD), and 71.23% macro-F1 domain gap
 
 2. **Introduction** (~800 words)
    - Motivation: privacy, domain gap, edge deployment challenges

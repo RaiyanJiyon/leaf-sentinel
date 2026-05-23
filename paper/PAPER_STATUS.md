@@ -19,9 +19,9 @@
 **Word count: ~6,500 words of content + references and appendices**
 
 ### 2. All Data Points Accurate
-- ✅ Source accuracy: 85.26% (FedAvg non-IID + KD)
-- ✅ Target accuracy: 74.03% (same method)
-- ✅ Domain gap: 11.23 percentage points on accuracy; 10.90 on F1
+- ✅ Source accuracy: 85.18% (FedAvg non-IID + KD)
+- ✅ Target accuracy: 13.89% (same method); up to 19.44% without KD
+- ✅ Domain gap: 71.29 percentage points on accuracy; 64.49 on F1
 - ✅ Model size: 1.76 MB (INT8), 3.4x compression
 - ✅ Latency: 14.47 ms on Galaxy A31 (14.47 ms, 69 FPS, 4-thread XNNPACK)
 - ✅ XNNPACK outperforms NNAPI (30% faster)
@@ -45,7 +45,7 @@ These should be generated from your project results and inserted into the paper:
   \centering
   \includegraphics[width=3in]{../figures/domain_gap_bar_chart.pdf}
   \caption{Domain gap (Source F1 - Target F1) across methods. 
-           FedProx non-IID + KD achieves smallest gap (10.90 pp).}
+           FedProx non-IID + KD achieves the smallest domain gap (63.63 pp).}
   \label{fig:domain_gap}
   \end{figure}
   ```
