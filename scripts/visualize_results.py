@@ -13,14 +13,14 @@ Reads:
   results/centralized_student_final_*/final_metrics.json
 
 Outputs (saved to --output directory):
-  convergence_curves.png
-  training_loss_curves.png
-  target_f1_comparison.png
-  domain_gap.png
-  client_accuracy.png
-  accuracy_vs_model_size.png
-  communication_efficiency.png
-  results_table.png
+  convergence_curves.pdf
+  training_loss_curves.pdf
+  target_f1_comparison.pdf
+  domain_gap.pdf
+  client_accuracy.pdf
+  accuracy_vs_model_size.pdf
+  communication_efficiency.pdf
+  results_table.pdf
 
 Usage::
 
@@ -234,11 +234,11 @@ def gen_convergence_curves(experiments: Dict[str, dict], output_dir: Path) -> Op
         if d["acc_history"]
     }
     if not histories:
-        logger.warning("No convergence data found; skipping convergence_curves.png")
+        logger.warning("No convergence data found; skipping convergence_curves.pdf")
         return None
     return plot_convergence_curves(
         histories,
-        output_dir / "convergence_curves.png",
+        output_dir / "convergence_curves.pdf",
         title="FL Training Convergence (Source Domain — PlantVillage)",
         ylabel="Mean Client Train Accuracy",
     )
@@ -252,7 +252,7 @@ def gen_training_loss_curves(experiments: Dict[str, dict], output_dir: Path) -> 
     }
     if not histories:
         return None
-    return plot_training_loss_curves(histories, output_dir / "training_loss_curves.png")
+    return plot_training_loss_curves(histories, output_dir / "training_loss_curves.pdf")
 
 
 def gen_target_f1_comparison(
@@ -281,12 +281,12 @@ def gen_target_f1_comparison(
         })
 
     if not results:
-        logger.warning("No F1 data found; skipping target_f1_comparison.png")
+        logger.warning("No F1 data found; skipping target_f1_comparison.pdf")
         return None
 
     # Sort descending
     results.sort(key=lambda r: r["f1"], reverse=True)
-    return plot_target_f1_comparison(results, output_dir / "target_f1_comparison.png")
+    return plot_target_f1_comparison(results, output_dir / "target_f1_comparison.pdf")
 
 
 def gen_domain_gap(domain_gap_data: Optional[dict], output_dir: Path) -> Optional[Path]:
@@ -294,7 +294,7 @@ def gen_domain_gap(domain_gap_data: Optional[dict], output_dir: Path) -> Optiona
         return None
     return plot_domain_gap_by_crop(
         domain_gap_data["per_method"],
-        output_dir / "domain_gap.png",
+        output_dir / "domain_gap.pdf",
     )
 
 
@@ -303,7 +303,7 @@ def gen_client_accuracy(local_only: Optional[dict], output_dir: Path) -> Optiona
         return None
     return plot_client_accuracy_timeline(
         local_only["per_client"],
-        output_dir / "client_accuracy.png",
+        output_dir / "client_accuracy.pdf",
     )
 
 
@@ -342,7 +342,7 @@ def gen_accuracy_vs_model_size(
 
     if not results:
         return None
-    return plot_accuracy_vs_model_size(results, output_dir / "accuracy_vs_model_size.png")
+    return plot_accuracy_vs_model_size(results, output_dir / "accuracy_vs_model_size.pdf")
 
 
 def gen_communication_efficiency(experiments: Dict[str, dict], output_dir: Path) -> Optional[Path]:
@@ -355,7 +355,7 @@ def gen_communication_efficiency(experiments: Dict[str, dict], output_dir: Path)
         return None
     return plot_communication_efficiency(
         histories,
-        output_dir / "communication_efficiency.png",
+        output_dir / "communication_efficiency.pdf",
         model_size_mb=_STUDENT_SIZE_MB,
         num_clients=_NUM_CLIENTS,
     )
@@ -399,7 +399,7 @@ def gen_results_table(
 
     if not rows:
         return None
-    return plot_results_table(rows, output_dir / "results_table.png")
+    return plot_results_table(rows, output_dir / "results_table.pdf")
 
 
 # ===========================================================================

@@ -121,7 +121,7 @@ def main():
     ax.legend(fontsize=8)
     
     plt.tight_layout()
-    output_path = results_root / "figures" / "convergence_curves.png"
+    output_path = results_root / "figures" / "convergence_curves.pdf"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     print(f"✅ Convergence curves saved to {output_path}")
