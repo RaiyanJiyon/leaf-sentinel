@@ -89,6 +89,8 @@
 % *** CITATION PACKAGES ***
 %
 \usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds,calc}
 % cite.sty was written by Donald Arseneau
 % V1.6 and later of IEEEtran pre-defines the format of the cite.sty package
 % \cite{} output to follow that of the IEEE. Loading the cite package will
@@ -505,6 +507,64 @@ Duraisamy et al. (2021)~\cite{ref:fl_smart_farming} & \checkmark & $\times$ & $\
 
 \section{Method}
 \label{sec:method}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    auto,
+    block/.style={rectangle, draw=black, thick, fill=blue!10, text width=7em, align=center, rounded corners, minimum height=2.5em},
+    server/.style={rectangle, draw=black, thick, fill=red!10, text width=12em, align=center, rounded corners, minimum height=3em},
+    data/.style={cylinder, draw=black, thick, fill=green!10, shape border rotate=90, text width=4em, align=center, aspect=0.25, minimum height=2.5em},
+    line/.style={draw, thick, -latex},
+    dottedline/.style={draw, thick, dotted, -latex},
+    device/.style={rectangle, draw=black!50, thick, dashed, inner sep=10pt}
+]
+
+    % Global Server
+    \node [server] (global) {\textbf{Cloud Aggregation Server} \\ FedAvg / FedProx};
+    
+    % Edge Nodes
+    \node [block, below left=2cm and 0.5cm of global] (student1) {\small Student Model \\ \textit{MobileNetV3}};
+    \node [block, below=0.5cm of student1] (teacher1) {\small Teacher Model \\ \textit{ViT-Base}};
+    \node [data, left=1cm of student1] (data1) {\footnotesize Local Data \\ $D_1$};
+    
+    \node [block, below right=2cm and 0.5cm of global] (student2) {\small Student Model \\ \textit{MobileNetV3}};
+    \node [block, below=0.5cm of student2] (teacher2) {\small Teacher Model \\ \textit{ViT-Base}};
+    \node [data, right=1cm of student2] (data2) {\footnotesize Local Data \\ $D_K$};
+    
+    % Group into Devices
+    \begin{scope}[on background layer]
+        \node [device, fill=black!2, fit=(student1) (teacher1) (data1), label=below:\textbf{IoT Edge Node 1 (Farm)}] (device1) {};
+        \node [device, fill=black!2, fit=(student2) (teacher2) (data2), label=below:\textbf{IoT Edge Node $K$ (Farm)}] (device2) {};
+    \end{scope}
+    
+    % Distillation Links
+    \path [dottedline] (teacher1) -- node [midway, right] {\small KD Loss} (student1);
+    \path [dottedline] (teacher2) -- node [midway, left]  {\small KD Loss} (student2);
+    
+    \path [line] (data1) -- (student1);
+    \path [line] (data1) |- (teacher1);
+    \path [line] (data2) -- (student2);
+    \path [line] (data2) |- (teacher2);
+
+    % FL Links
+    \path [line] (student1.north) -- node [midway, left=0.1cm, align=center] {\small Upload $\mathbf{w}_1^{(t)}$} (global.200);
+    \path [line] (global.160) -- node [midway, left=0.1cm, align=center] {\small Download $\mathbf{w}^{(t-1)}$} ([xshift=-1cm]student1.north);
+
+    \path [line] (student2.north) -- node [midway, right=0.1cm, align=center] {\small Upload $\mathbf{w}_K^{(t)}$} (global.340);
+    \path [line] (global.20) -- node [midway, right=0.1cm, align=center] {\small Download $\mathbf{w}^{(t-1)}$} ([xshift=1cm]student2.north);
+
+    % Inference Stage
+    \node [block, right=2.5cm of global, fill=yellow!20, text width=7em] (quant) {\small PTQ \\ Quantization \\ (INT8)};
+    \node [block, below=1.5cm of quant, fill=orange!20, text width=7em] (infer) {\small XNNPACK \\ CPU Inference \\ \textit{Smartphone}};
+    
+    \path [line] (global) -- node [above] {\small Final Model} (quant);
+    \path [line] (quant) -- node [right] {\small .tflite} (infer);
+
+\end{tikzpicture}
+\caption{The proposed end-to-end framework. High-capacity Teacher models locally distill knowledge into MobileNetV3 Students on IoT edge nodes. Students are federated via a central server. The global converged model utilizes Post-Training Quantization (PTQ) to an INT8 \texttt{.tflite} format before executing latency-optimized edge inference via XNNPACK.}
+\label{fig:iot_architecture}
+\end{figure*}
 
 \subsection{Federated Learning Setup}
 
