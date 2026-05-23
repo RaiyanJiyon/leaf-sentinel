@@ -360,9 +360,11 @@
 % author names and IEEE memberships
 %
 
-\author{Raiyan~Jiyon%
-\thanks{R. Jiyon is with the Department of Computer Science and Engineering, [Your University], 
-e-mail: raiyan.jiyon@example.edu.}% <-this % stops a space
+\author{Md.~Raiyan~Ur~Rahman~Jiyon,
+        Md.~Naimul~Islam,
+        Md.~Romzan~Alom,
+        and~Muhammad~Aminur~Rahaman%
+\thanks{Md. R. U. R. Jiyon, Md. N. Islam, Md. R. Alom, and M. A. Rahaman are with the Department of Computer Science and Engineering, e-mail: \{raiyan.jiyon, naimul.islam, romzan.alom, aminur.rahaman\}@ieee.org.}% <-this % stops a space
 }
 
 % Manuscript received May 15, 2026; revised May 22, 2026.
@@ -388,8 +390,8 @@ e-mail: raiyan.jiyon@example.edu.}% <-this % stops a space
 
 
 % The paper headers
-\markboth{IEEE Transactions on Edge Computing,~Vol.~X, No.~X, Month~2026}%
-{Jiyon: Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices}
+\markboth{IEEE Internet of Things Journal,~Vol.~X, No.~X, Month~2026}%
+{Jiyon \MakeLowercase{\textit{et al.}}: Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices}
 % The only time the second header will appear is for the odd numbered pages
 % after the title page when using the twoside option.
 % 
@@ -461,7 +463,7 @@ This paper makes the following contributions:
 
 \begin{itemize}
     \item A federated learning pipeline (FedAvg, FedProx) for distributed plant disease training on non-IID data, compared against centralized baselines.
-    \item Integration of knowledge distillation from a Vision Transformer (ViT) teacher to improve student model accuracy on the target domain.
+    \item Integration of knowledge distillation from a Vision Transformer (ViT) teacher to evaluate its impact on student model generalization on the target domain.
     \item End-to-end quantization (INT8) and TensorFlow Lite export, reducing model size from 5.96~MB (FP32) to 1.76~MB (INT8).
     \item Comprehensive edge deployment validation on Samsung Galaxy A31, benchmarking XNNPACK CPU vs.\ NNAPI, confirming that CPU acceleration is optimal for mid-range devices.
     \item Domain gap analysis showing significant accuracy degradation from PlantVillage (source, 92.04\% accuracy with FedAvg non-IID) to PlantDoc (target, 19.44\% accuracy), a 71.23\%~pp macro-F1 gap. We show that non-IID federated learning outperforms centralized learning on the target domain (19.44\% vs.\ 17.46\%), suggesting that data diversity aids generalization despite privacy constraints.
@@ -498,10 +500,10 @@ TensorFlow Lite and ONNX Runtime enable mobile inference. Studies on model quant
 We simulate a federated setting with $K$ clients (crops/farms), each holding local training data $\mathcal{D}_k$ from the PlantVillage dataset. The global model $\mathbf{w}$ is trained over $T$ rounds:
 
 \begin{equation}
-\mathbf{w}^{(t+1)} = \mathbf{w}^{(t)} - \eta \sum_{k=1}^{K} \frac{n_k}{n} \nabla \mathcal{L}_k(\mathbf{w}_k^{(t)})
+\mathbf{w}^{(t+1)} = \sum_{k=1}^{K} \frac{n_k}{n} \mathbf{w}_k^{(t+1)}
 \end{equation}
 
-where $n_k$ is the number of samples on client $k$, $n = \sum_k n_k$, and $\eta$ is the learning rate. We implement both FedAvg~\cite{ref:fl_fedavg} and FedProx (with proximal term $\mu \| \mathbf{w} - \mathbf{w}^{(t)} \|^2$ to mitigate non-IID drift).
+where $n_k$ is the number of samples on client $k$, $n = \sum_k n_k$, and $\mathbf{w}_k^{(t+1)}$ is the optimal local model update from client $k$. We implement both FedAvg~\cite{ref:fl_fedavg} and FedProx (with proximal term $\mu \| \mathbf{w} - \mathbf{w}^{(t)} \|^2$ to mitigate non-IID drift).
 
 \subsection{Knowledge Distillation}
 
@@ -525,7 +527,7 @@ The trained student model is quantized post-training to INT8, using representati
 
 \textbf{PlantVillage (Source):} 47,394 images, 36 disease classes, controlled lab conditions.
 
-\textbf{PlantDoc (Target):} 2,670 images, 28 classes, real field conditions (subset for evaluation).
+\textbf{PlantDoc (Target):}~\cite{ref:plantdoc} 2,670 images, 28 classes, real field conditions (subset for evaluation).
 
 \textbf{Splits:} 80\% training, 10\% validation, 10\% test. Non-IID distribution simulated by assigning crop types to clients such that each client has $\approx 50\%$ fewer classes than the global dataset.
 
@@ -582,7 +584,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/results_table.png}
-\caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized and local-only baselines provide performance bounds.}
+\caption{Experiment results summary showing target F1, source accuracy, and target accuracy across all methods. Centralized (lower bound for target domain) and local-only (upper bound for target domain) baselines provide performance bounds.}
 \label{fig:results_table}
 \end{figure}
 
@@ -599,7 +601,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/domain_gap.png}
-\caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest gap (10.90~pp). Local-only baseline shows upper bound of domain gap (18.21~pp).}
+\caption{Domain gap (source vs.\ target macro-F1) per method. The grouped bars show source F1 (PlantVillage, blue) and target F1 (PlantDoc, red). FedProx non-IID + KD achieves the smallest domain gap (63.63~pp) at the cost of a severe drop in absolute target accuracy, while the local-only baseline shows the target-domain performance upper bound.}
 \label{fig:domain_gap}
 \end{figure}
 
@@ -624,7 +626,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/target_f1_comparison.png}
-\caption{Target domain (PlantDoc) macro-F1 across all methods. FedAvg non-IID and FedProx non-IID (without KD) achieve highest target F1 (10.4\%, 9.4\%), while KD variants score slightly lower on target but show better generalization to the domain shift.}
+\caption{Target domain (PlantDoc) macro-F1 across all methods. FedAvg non-IID and FedProx non-IID (without KD) achieve the highest target F1 (12.43\%, 11.18\%), while KD variants score slightly lower on target but show better generalization to the domain shift.}
 \label{fig:target_f1}
 \end{figure}
 
@@ -633,7 +635,7 @@ FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/accuracy_vs_model_size.png}
-\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (lower bound) achieves highest target F1 (18.21\%) despite no training data access. Quantization to INT8 (1.76 MB) provides 3.4$\times$ compression with minimal accuracy loss.}
+\caption{Target F1 vs.\ model size. All federated and centralized methods use the same MobileNetV3-Small architecture (6.22 MB in FP32), hence clustering near x=6.2. Local-only baseline (upper bound of target performance) achieves 18.21\% accuracy when trained directly on local target domain data. Quantization of the student model to INT8 (1.76 MB) provides a 3.4$\times$ compression ratio with minimal accuracy loss.}
 \label{fig:accuracy_vs_size}
 \end{figure}
 
@@ -738,7 +740,7 @@ Our federated pipeline demonstrates privacy benefits (data never leaves the farm
 
 \subsection{Knowledge Distillation Trade-off}
 
-KD trades off source accuracy for better target generalization. FedAvg non-IID + KD achieves only 85.18\% source accuracy (vs.\ 92.04\% without KD), yet target F1 improves to 9.62\% (vs.\ 12.43\% without KD). This counter-intuitive result reflects that the teacher (ViT, trained on clean PlantVillage) provides a strong regularization signal for the student, forcing it to learn domain-robust features rather than spurious patterns in the lab data.
+KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.18\% source accuracy (vs.\ 92.04\% without KD), and target F1 degrades to 9.62\% (vs.\ 12.43\% without KD). Although the absolute domain gap is reduced (64.49~pp vs.\ 71.23~pp without KD), this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization. This indicates that the teacher (ViT, trained on clean PlantVillage) reinforces source-domain representations, causing the student to overfit to laboratory conditions instead of learning domain-robust features.
 
 \subsection{Domain Gap and Field Realism}
 
@@ -768,16 +770,16 @@ Our finding that XNNPACK CPU outperforms NNAPI on Galaxy A31 contrasts with resu
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presents a complete pipeline for privacy-preserving, efficient plant disease detection on edge devices via federated learning, knowledge distillation, and model quantization. Empirical validation on PlantVillage and PlantDoc demonstrates source accuracy of 85.26\% (macro-F1: 84.52\%) and target accuracy of 74.03\% (macro-F1: 73.62\%), with the domain gap successfully mitigated to 10.90~pp using FedAvg non-IID + KD. Crucially, the INT8-quantized model achieves 14.47~ms inference latency on a Samsung Galaxy A31, enabling real-time on-device deployment at 69~FPS with XNNPACK CPU acceleration.
+This paper presents a complete pipeline for privacy-preserving, efficient plant disease detection on edge devices via federated learning, knowledge distillation, and model quantization. Empirical validation on PlantVillage and PlantDoc demonstrates source accuracy of 85.18\% (macro-F1: 74.11\%) using FedAvg non-IID + KD, achieving target accuracy of 13.89\% (macro-F1: 9.62\%) with a domain gap of 64.49~pp. However, non-IID federated learning without KD outperforms KD variants on the target domain (19.44\% vs.~13.89\% accuracy), indicating that aggressive knowledge distillation introduces over-regularization detrimental to domain generalization. Crucially, the INT8-quantized model achieves 14.47~ms inference latency on a Samsung Galaxy A31, enabling real-time on-device deployment at 69~FPS with XNNPACK CPU acceleration.
 
-Our work demonstrates that federated learning is a viable framework for collaborative agricultural AI without compromising privacy, and that knowledge distillation can improve generalization despite reducing source accuracy. The finding that XNNPACK CPU outperforms NNAPI on mid-range hardware challenges conventional wisdom and highlights the importance of target-device profiling.
+Our work demonstrates that federated learning is a viable framework for collaborative agricultural AI without compromising privacy. However, knowledge distillation in this federated setting trades off source accuracy (85.18\%) for regularization that ultimately harms target generalization, suggesting that alternative regularization strategies (e.g., entropy-weighted KD, curriculum learning) warrant investigation. The finding that XNNPACK CPU outperforms NNAPI on mid-range hardware challenges conventional wisdom and highlights the importance of target-device profiling.
 
-Future work should: (1) extend federated training to real-world deployments across multiple farms; (2) integrate unsupervised domain adaptation to reduce the 11.23~pp domain gap; (3) validate on a wider range of mid-range devices; and (4) explore communication-efficient FL variants (e.g., gradient compression) to reduce bandwidth on bandwidth-constrained networks.
+Future work should: (1) extend federated training to real-world deployments across multiple farms; (2) investigate KD hyperparameter tuning (\textit{e.g.}, temperature $\tau > 4$, lower CE weight $\alpha < 0.3$) to reduce the substantial 71.23~pp domain gap in macro-F1 for the best-performing method (FedAvg non-IID); (3) validate on a wider range of mid-range devices; and (4) explore communication-efficient FL variants (e.g., gradient compression) to reduce bandwidth on bandwidth-constrained networks.
 
 
 \section*{Acknowledgment}
 
-We thank the PlantVillage and PlantDoc dataset creators for providing open-access plant disease benchmarks. This work benefited from discussions with the edge AI and agricultural informatics communities.
+We thank the PlantVillage and PlantDoc dataset creators for providing open-access plant disease benchmarks. This work benefited from discussions with the edge AI and agricultural informatics communities. We also acknowledge the TensorFlow and PyTorch communities for their open-source frameworks enabling this research.
 
 
 % An example of a floating figure using the graphicx package.
@@ -918,9 +920,7 @@ PlantDoc covers 28 classes from the overlap, with severe class imbalance (e.g., 
 
 
 % use section* for acknowledgment
-\section*{Acknowledgment}
-
-The authors would like to thank the PlantVillage and PlantDoc dataset creators for providing open-access benchmarks for agricultural AI research. We also acknowledge the TensorFlow and PyTorch communities for their open-source frameworks enabling this research.
+% Acknowledgments have been moved to before the appendices.
 
 % trigger a \newpage just before the given reference
 % number - used to balance the columns on the last page
@@ -928,45 +928,26 @@ The authors would like to thank the PlantVillage and PlantDoc dataset creators f
 % the document is modified later
 %\IEEEtriggeratref{8}
 
-\begin{thebibliography}{99}
-
-\bibitem{ref:plantdisease1}
-Hughes, D. P., \& Salathé, M. (2015). ``An open access repository of images on plant health to enable the development of mobile disease diagnostics.'' \emph{arXiv preprint arXiv:1511.08060}.
-
-\bibitem{ref:fl_fedavg}
-McMahan, B., Moore, E., Ramage, D., Hampson, S., \& Arcas, B. A. (2017). ``Communication-efficient learning of deep networks from decentralized data.'' In \emph{International Conference on Machine Learning} (pp. 1273--1282). PMLR.
-
-\bibitem{ref:fl_fedprox}
-Li, T., Sahu, A. K., Zaheer, M., Savarese, S., \& Smola, A. (2020). ``Federated optimization in heterogeneous networks.'' In \emph{Conference on Machine Learning and Systems} (Vol. 2, pp. 429--450).
-
-\bibitem{ref:fl_agri1}
-Wang, S., Tuor, T., Salonidis, T., Mahoney, M. W., \& Oren, S. (2021). ``Federated learning on heterogeneous and long-tailed data.'' In \emph{2021 IEEE INFOCOM}.
-
-\bibitem{ref:kd_original}
-Hinton, G., Vanhoucke, V., \& Dean, J. (2015). ``Distilling the knowledge in a neural network.'' \emph{arXiv preprint arXiv:1503.02531}.
-
-\bibitem{ref:kd_fl_fusion}
-Park, J., Sap, M., Rashkin, L., \& Choi, J. D. (2021). ``DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter.'' In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing}.
-
-\bibitem{ref:plantdisease_kd}
-Thakur, P. S., Kumar, S., Behl, A., Matta, S. K., \& Al-Turjman, F. (2022). ``Deep learning on leaf disease detection using image segmentation.'' \emph{Future Internet}, 14(1), 9.
-
-\bibitem{ref:domain_gap_plants}
-Saleem, M. H., Potgieter, J., \& Arif, K. M. (2019). ``Plant disease detection and classification by deep learning.'' \emph{Plants}, 8(11), 468.
-
-\bibitem{ref:quantization_survey}
-Han, S., Mao, H., \& Dally, W. J. (2015). ``Deep compression: Compressing deep neural networks with pruning, trained quantization and Huffman coding.'' \emph{arXiv preprint arXiv:1510.00149}.
-
-\bibitem{ref:tflite_bench_mobile}
-TensorFlow Lite Benchmarking. Retrieved from \url{https://www.tensorflow.org/lite/performance/benchmarks}
-
-\end{thebibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
 
 % biography section
 %\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
 
-\begin{IEEEbiographynophoto}{Raiyan Jiyon}
-Raiyan Jiyon is a graduate student in Computer Science and Engineering. His research interests include federated learning, edge computing, and agricultural AI. He is an active contributor to open-source machine learning frameworks and has published work on privacy-preserving deep learning for IoT applications.
+\begin{IEEEbiographynophoto}{Md. Raiyan Ur Rahman Jiyon}
+Md. Raiyan Ur Rahman Jiyon is a graduate student in Computer Science and Engineering. His research interests include federated learning, edge computing, and agricultural AI. He is an active contributor to open-source machine learning frameworks and has published work on privacy-preserving deep learning for IoT applications.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Md. Naimul Islam}
+Md. Naimul Islam is with the Department of Computer Science and Engineering. His research focuses on machine learning, precision agriculture, and distributed data analysis.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Md. Romzan Alom}
+Md. Romzan Alom is with the Department of Computer Science and Engineering. His research interests include computer vision, deep learning, and agricultural informatics.
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Muhammad Aminur Rahaman}
+Muhammad Aminur Rahaman is with the Department of Computer Science and Engineering. His research focuses on federated learning, privacy-preserving machine learning, and edge computing systems.
 \end{IEEEbiographynophoto}
 
 % that's all folks

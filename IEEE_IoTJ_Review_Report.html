@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IEEE IoT-J Paper Review Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f14;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #e8c560;
+    --accent2: #5b8fff;
+    --accent3: #ff6b6b;
+    --accent4: #56cfb2;
+    --text: #d8dae8;
+    --text-muted: #7a7e96;
+    --text-bright: #f0f2ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.75;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* ── HEADER ── */
+  .masthead {
+    border-top: 4px solid var(--accent);
+    padding-top: 32px;
+    margin-bottom: 48px;
+  }
+  .masthead .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .masthead h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .masthead .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── VERDICT BANNER ── */
+  .verdict {
+    background: linear-gradient(135deg, #1a1200 0%, #2a1f00 100%);
+    border: 1px solid var(--accent);
+    border-left: 5px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .verdict-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+  .verdict-text strong { display: block; color: var(--accent); font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .verdict-text p { font-size: 14.5px; color: var(--text); line-height: 1.6; }
+
+  /* ── SCORE GRID ── */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+  }
+  .score-card .metric { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .score-card .value { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; }
+  .score-card.bad .value { color: var(--accent3); }
+  .score-card.warn .value { color: var(--accent); }
+  .score-card.ok .value { color: var(--accent4); }
+  .score-card .out-of { font-size: 13px; color: var(--text-muted); }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 52px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--accent2);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+  .section-num.red { background: var(--accent3); }
+  .section-num.gold { background: #b8922e; }
+  .section-num.teal { background: #2d8a77; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+
+  /* ── ISSUE CARDS ── */
+  .issue {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .issue-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+  }
+  .severity {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .sev-critical { background: rgba(255,107,107,0.2); color: var(--accent3); border: 1px solid rgba(255,107,107,0.4); }
+  .sev-major { background: rgba(232,197,96,0.15); color: var(--accent); border: 1px solid rgba(232,197,96,0.35); }
+  .sev-minor { background: rgba(86,207,178,0.15); color: var(--accent4); border: 1px solid rgba(86,207,178,0.3); }
+  .issue-title { font-weight: 600; color: var(--text-bright); font-size: 15px; }
+  .issue-body { padding: 16px 20px; font-size: 14.5px; color: var(--text); }
+  .issue-body p { margin-bottom: 10px; }
+  .issue-body p:last-child { margin-bottom: 0; }
+  .fix {
+    background: rgba(91,143,255,0.08);
+    border-left: 3px solid var(--accent2);
+    padding: 10px 14px;
+    margin-top: 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 13.5px;
+    color: #a8bcf0;
+  }
+  .fix strong { color: var(--accent2); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1px; display: block; margin-bottom: 4px; }
+
+  /* ── CITATION TABLE ── */
+  .cite-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+  .cite-table th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .cite-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .cite-table tr:last-child td { border-bottom: none; }
+  .cite-table tr:hover td { background: var(--surface2); }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .tag-missing { background: rgba(255,107,107,0.15); color: var(--accent3); border: 1px solid rgba(255,107,107,0.3); }
+  .tag-weak { background: rgba(232,197,96,0.12); color: var(--accent); border: 1px solid rgba(232,197,96,0.25); }
+
+  /* ── WRITING ISSUES ── */
+  .writing-example {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    font-size: 13.5px;
+  }
+  .writing-example .label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .label-bad { color: var(--accent3); }
+  .label-good { color: var(--accent4); }
+  .writing-example p { color: var(--text); font-style: italic; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14.5px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-icon { flex-shrink: 0; margin-top: 2px; }
+  .check-x { color: var(--accent3); }
+  .check-warn { color: var(--accent); }
+  .check-ok { color: var(--accent4); }
+
+  /* ── PRIORITY BOX ── */
+  .priority-box {
+    background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 100%);
+    border: 1px solid var(--accent2);
+    border-radius: 6px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .priority-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--accent2);
+    margin-bottom: 14px;
+  }
+  .priority-list { counter-reset: priority; list-style: none; }
+  .priority-list li {
+    counter-increment: priority;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(91,143,255,0.1);
+    font-size: 14px;
+  }
+  .priority-list li:last-child { border-bottom: none; }
+  .priority-list li::before {
+    content: counter(priority);
+    background: var(--accent2);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    background: rgba(91,143,255,0.1);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #a8bcf0;
+  }
+
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="label">Expert AI/ML Researcher Review · IEEE IoT-J Submission</div>
+  <h1>Comprehensive Pre-Submission Review Report</h1>
+  <p class="subtitle">Paper: "Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices" — May 2026</p>
+</div>
+
+<div class="verdict">
+  <div class="verdict-icon">⚠️</div>
+  <div class="verdict-text">
+    <strong>Overall Verdict</strong>
+    <p>The paper addresses a genuinely relevant IoT-J topic and presents a complete end-to-end pipeline with real hardware validation — a genuine strength. However, in its current form it has <strong>critical gaps that would likely result in immediate rejection or major revision</strong>: only 10 references (need 40–60), no statistical significance testing, a confusingly framed main result (the best FL method only achieves 10% target F1), shallow related work, and several writing/formatting issues inconsistent with IEEE journal standards. These are all fixable — this report details every issue with specific remediation steps.</p>
+  </div>
+</div>
+
+<div class="score-grid">
+  <div class="score-card bad">
+    <div class="metric">Citations</div>
+    <div class="value">10</div>
+    <div class="out-of">need 40–60</div>
+  </div>
+  <div class="score-card bad">
+    <div class="metric">Related Work</div>
+    <div class="value">2/10</div>
+    <div class="out-of">depth</div>
+  </div>
+  <div class="score-card warn">
+    <div class="metric">Novelty</div>
+    <div class="value">5/10</div>
+    <div class="out-of">clarity</div>
+  </div>
+  <div class="score-card warn">
+    <div class="metric">Experiments</div>
+    <div class="value">5/10</div>
+    <div class="out-of">rigor</div>
+  </div>
+  <div class="score-card ok">
+    <div class="metric">HW Validation</div>
+    <div class="value">8/10</div>
+    <div class="out-of">real device</div>
+  </div>
+  <div class="score-card warn">
+    <div class="metric">Writing Style</div>
+    <div class="value">5/10</div>
+    <div class="out-of">IEEE standard</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 1 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num red">01</span>
+    <span class="section-title">Citation Count — Critical Deficiency</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">Only 10 references — IEEE IoT-J expects 40–60 for a journal paper</span>
+    </div>
+    <div class="issue-body">
+      <p>Your bibliography has exactly 10 entries. IEEE Internet of Things Journal papers in this domain typically cite 45–65 works. A reviewer will notice this instantly and interpret it as either insufficient literature engagement or a rushed submission. This alone can trigger a desk rejection.</p>
+      <p>Below is a categorized list of the citation gaps that must be filled:</p>
+      <div class="fix">
+        <strong>Required Citation Categories to Add (~30–40 papers)</strong>
+        <p>The table below shows every major gap area with specific paper types to search and cite.</p>
+      </div>
+    </div>
+  </div>
+
+  <table class="cite-table">
+    <thead>
+      <tr>
+        <th>Gap Area</th>
+        <th>How Many Needed</th>
+        <th>What to Search For</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Federated Learning — foundational & recent FL algorithms (SCAFFOLD, FedNova, pFedMe, FedDF, FedBE, MOON)</td>
+        <td>6–8 papers</td>
+        <td>"federated learning non-IID survey 2022–2024"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>FL for agriculture / IoT — crop monitoring, pest detection, precision farming</td>
+        <td>4–6 papers</td>
+        <td>"federated learning agriculture IoT 2021–2024"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>Knowledge Distillation — FedDF, FedBE, ensemble distillation in FL (Lin et al., 2020)</td>
+        <td>4–5 papers</td>
+        <td>"federated knowledge distillation 2020–2023"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>Plant disease detection — CNN-based (DeepPlant, ResNet, EfficientNet approaches)</td>
+        <td>5–7 papers</td>
+        <td>"deep learning plant disease detection PlantVillage 2019–2024"</td>
+        <td><span class="tag tag-weak">Only 2 refs</span></td>
+      </tr>
+      <tr>
+        <td>Domain adaptation — UDA for agricultural images, DA-FL, adversarial DA</td>
+        <td>4–5 papers</td>
+        <td>"domain adaptation plant disease field images 2020–2024"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>MobileNetV3 / ViT — original architecture papers and agricultural variants</td>
+        <td>3–4 papers</td>
+        <td>Howard et al. (MobileNetV3 2019), Dosovitskiy et al. (ViT 2020)</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>Model quantization — recent INT8/mixed-precision, QAT vs PTQ comparisons</td>
+        <td>3–4 papers</td>
+        <td>"post-training quantization INT8 mobile deployment 2021–2023"</td>
+        <td><span class="tag tag-weak">Only 1 ref</span></td>
+      </tr>
+      <tr>
+        <td>Edge / IoT deployment — TFLite benchmarks, on-device inference surveys</td>
+        <td>3–4 papers</td>
+        <td>"TFLite NNAPI XNNPACK edge inference benchmark 2021–2024"</td>
+        <td><span class="tag tag-weak">1 URL only</span></td>
+      </tr>
+      <tr>
+        <td>Privacy in IoT and agriculture — differential privacy in FL, secure aggregation</td>
+        <td>3–4 papers</td>
+        <td>"differential privacy federated learning IoT 2020–2023"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>PlantDoc dataset paper — the actual PlantDoc paper by Roychowdhury et al. (2019)</td>
+        <td>1 paper</td>
+        <td>Roychowdhury et al., "PlantDoc: A Dataset for Visual Plant Disease Detection," 2019</td>
+        <td><span class="tag tag-missing">Missing!</span></td>
+      </tr>
+      <tr>
+        <td>Non-IID FL surveys / analysis papers</td>
+        <td>2–3 papers</td>
+        <td>Zhao et al. "Federated Learning with Non-IID Data" 2018, Li et al. survey 2020</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+      <tr>
+        <td>Communication-efficient FL — gradient compression, sparse updates</td>
+        <td>2–3 papers</td>
+        <td>"communication efficient federated learning compression 2020–2023"</td>
+        <td><span class="tag tag-missing">Missing</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">PlantDoc dataset is not cited — a fundamental omission</span>
+    </div>
+    <div class="issue-body">
+      <p>You use PlantDoc as your primary evaluation dataset but never cite the paper that introduced it (Roychowdhury et al., "PlantDoc: A Dataset for Visual Plant Disease Detection," ACM India Joint International Conference on Data Science, 2019). This is a basic academic integrity issue that reviewers will catch immediately.</p>
+      <div class="fix">
+        <strong>Immediate Fix</strong>
+        <p>Add: Roychowdhury, S., Bhatt, D. H., &amp; Misra, A. (2019). PlantDoc: A dataset for visual plant disease detection. In <em>Proceedings of the 7th ACM IKDD CoDS and 25th COMAD</em> (pp. 249–253).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Reference [6] is incorrectly attributed — DistilBERT ≠ FL KD paper</span>
+    </div>
+    <div class="issue-body">
+      <p>You cite Park et al. (2021) titled "DistilBERT" as a reference for FL + KD fusion in computer vision. DistilBERT is an NLP paper about BERT compression and has nothing to do with FL or KD for vision. This misattribution will immediately undermine reviewer trust.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Replace with the correct paper: Lin, T., Kong, L., Stich, S. U., &amp; Jaggi, M. (2020). "Ensemble distillation for robust model fusion in federated learning." <em>NeurIPS 2020</em>. Also consider adding Sattler et al. (2021) or He et al. (2020) MOON.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 2 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num red">02</span>
+    <span class="section-title">Experimental Rigor — Critical Weaknesses</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">No statistical significance testing — single-run results are not publishable</span>
+    </div>
+    <div class="issue-body">
+      <p>Every result in the paper (Table 1, all figures) appears to be from a single experimental run. IEEE journal papers require multiple runs (minimum 3–5) with mean ± standard deviation reported, and ideally a significance test (paired t-test, Wilcoxon) to verify that differences between methods are not due to random variation. The differences between some methods (e.g., FedAvg non-IID: 10.36% vs FedProx non-IID: 9.41% target F1) are small enough that they may not be statistically significant.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Run each FL configuration at least 3 times with different random seeds. Report mean ± std in Table 1. Add a brief note on statistical significance for key comparisons. This is a minimum bar for journal publication.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">Framing contradiction: "lower bound" and "upper bound" labels are reversed/misleading</span>
+    </div>
+    <div class="issue-body">
+      <p>The paper labels "Local Only" as the lower bound and "Centralized" as the upper bound. But in your results, Local Only (0.182 target F1) <em>outperforms</em> all FL methods including Centralized (0.118). This is extremely confusing and will confuse reviewers. The "Local Only" model was trained directly on PlantDoc data — it is not a lower bound for FL performance, it is an oracle that has access to the very test data distribution. This must be reframed clearly.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Reframe "Local Only" as the <em>target-domain oracle</em> (trained/tested on PlantDoc), not a "lower bound." The true lower bounds for FL are random chance (~3.6% for 28 classes) or a frozen, untrained model. Re-label the figures and add a clear explanation in Section IV: "Local Only represents an oracle trained directly on target-domain (PlantDoc) data — not achievable in practice since it requires labeled field data at each farm."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">Target domain accuracy (10–18%) is extremely low — needs strong justification or improvement</span>
+    </div>
+    <div class="issue-body">
+      <p>All FL methods achieve target macro-F1 scores between 6.8% and 10.4%. For a 28-class problem, random chance gives ~3.6%, so these results are only marginally above chance. A reviewer will ask: "What is the practical utility of a system with 10% F1?" Without addressing this, the paper reads as a negative result dressed up positively. You need either (a) much better results via improved methods, or (b) a very thorough and intellectually honest framing as a challenging cross-domain benchmark study.</p>
+      <div class="fix">
+        <strong>Fix Options</strong>
+        <p><strong>Option A (Recommended):</strong> Implement a simple domain adaptation technique (e.g., fine-tuning the federated model on 10–20 labeled PlantDoc samples per client) and show it boosts target F1 to &gt;30%. This becomes a key contribution.<br><br>
+        <strong>Option B:</strong> Reframe the paper as an empirical analysis study: "We establish a challenging FL + domain-shift benchmark and show that naive FL fails to bridge the gap, motivating future work in FL + DA." Be upfront about the low numbers and contextualize them against known PlantDoc baselines from the literature.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Only 10 simulated clients — too small for a journal paper</span>
+    </div>
+    <div class="issue-body">
+      <p>10 clients is a very small FL simulation. IEEE IoT-J papers typically experiment with 20–100 clients to demonstrate scalability. The non-IID distribution is also a fixed, simple crop-type split, while real federated IoT settings have more complex heterogeneity (label noise, device failure, stragglers, partial participation).</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add experiments with at least 20 and 50 clients. Test with partial client participation (e.g., 50% participation rate per round) and add at least one client dropout scenario. This significantly strengthens the IoT-J relevance of the paper.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Knowledge distillation analysis is incomplete — why does KD hurt?</span>
+    </div>
+    <div class="issue-body">
+      <p>The paper reports that KD degrades performance but offers only a surface-level explanation ("teacher reinforces source-domain representations"). For a journal paper, this finding deserves rigorous investigation: ablation over temperature τ (try 1, 2, 4, 8), ablation over α (0.1, 0.3, 0.5, 0.7), and ideally a per-class analysis. Without this, the KD section reads as an incomplete experiment rather than a contribution.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add an ablation table for KD hyperparameters (τ × α grid, at minimum 2×3 = 6 additional runs). Also test a domain-robust teacher fine-tuned on mixed PlantVillage+PlantDoc data. Report these in a dedicated ablation subsection.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Edge validation on only one device — insufficient generalization claim</span>
+    </div>
+    <div class="issue-body">
+      <p>All deployment results are from a single Samsung Galaxy A31. A journal paper claiming "practical deployment on agricultural edge devices" should test on at least 2–3 different devices representing the target population (e.g., a Raspberry Pi 4 for fixed field sensors, a mid-range Android, a higher-end device as reference).</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add benchmarks on at minimum a Raspberry Pi 4 (representative of fixed IoT devices) and one other Android device. If hardware access is limited, clearly scope the contribution: "validated on Galaxy A31; generalization to other devices is future work" — but then don't claim broad IoT applicability.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 3 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num gold">03</span>
+    <span class="section-title">Related Work — Shallow and Incomplete</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-critical">Critical</span>
+      <span class="issue-title">Related work section is only ~300 words — IEEE journal needs 800–1500 words</span>
+    </div>
+    <div class="issue-body">
+      <p>Your related work spans 4 short subsections totaling roughly 300 words and 6 citations. An IEEE IoT-J paper requires a thorough related work section (~1–2 pages, 800–1500 words) that positions your work against 20–30 prior papers and clearly articulates what gap you fill. Reviewers use the related work section to evaluate whether you understand the field.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Expand each subsection substantially. For FL for Agricultural AI specifically: cite papers on FL for smart farming, crop yield prediction, soil analysis, and pest detection. For Domain Adaptation: discuss adversarial DA, self-supervised pretraining, and consistency regularization approaches in the plant disease context. Add a new "FL + KD Integration" subsection distinct from the general KD subsection. End each subsection with 1–2 sentences explicitly stating the gap your paper addresses.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">No comparison table against prior work</span>
+    </div>
+    <div class="issue-body">
+      <p>There is no table comparing your results against published baselines in the plant disease detection literature. Reviewers expect a "state-of-the-art comparison" table showing prior methods' performance on PlantVillage and/or PlantDoc alongside your results.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add a Table (e.g., Table II) titled "Comparison with Prior Work on PlantVillage/PlantDoc" showing published accuracy/F1 from 5–8 papers (both centralized and federated if available). Even if your FL numbers are lower than centralized SOTAs, contextualize this by showing the privacy/deployment trade-off.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 4 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num gold">04</span>
+    <span class="section-title">Novelty and Contribution Clarity</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Contributions are not clearly novel — pipeline vs. fundamental contribution</span>
+    </div>
+    <div class="issue-body">
+      <p>All 5 listed contributions are engineering combinations of existing techniques (FedAvg + KD + quantization + deployment). None introduces a new algorithm, theoretical bound, or novel technique. IEEE IoT-J expects at least one genuine technical contribution beyond "we combined X + Y + Z and tested it." The paper risks being rejected as "a system paper without a core technical contribution."</p>
+      <div class="fix">
+        <strong>Fix Options</strong>
+        <p><strong>Option A:</strong> Propose a novel FL aggregation variant that accounts for the domain gap (e.g., domain-aware client weighting in aggregation). Even a small algorithmic modification with analysis strengthens the paper.<br><br>
+        <strong>Option B:</strong> Reposition as a rigorous <em>empirical study / benchmark paper</em> — clearly state you are the first to systematically benchmark FL + KD + quantization on the PlantVillage→PlantDoc domain shift with real edge validation. This is a valid IoT-J contribution if framed correctly with comprehensive experiments.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">IoT-J relevance is not explicitly argued</span>
+    </div>
+    <div class="issue-body">
+      <p>IEEE Internet of Things Journal focuses on IoT systems, protocols, architectures, and their applications. The paper does not explicitly discuss IoT aspects: sensor integration, network topology, communication protocols (MQTT, CoAP), IoT security, or federated IoT system architecture. The FL + edge deployment work is relevant, but the IoT angle needs to be strengthened throughout.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add a system architecture figure (block diagram) showing the IoT deployment: sensor/camera → edge device (Galaxy A31) → FL client → aggregation server. Discuss real-world IoT constraints: intermittent connectivity, bandwidth limitations, battery life. Reference IoT communication standards. This grounds the paper firmly in the IoT-J scope.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 5 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Writing Style — IEEE Journal Standard Issues</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Header running mark targets wrong journal ("IEEE Transactions on Edge Computing")</span>
+    </div>
+    <div class="issue-body">
+      <p>Line 393: <code>\markboth{IEEE Transactions on Edge Computing,~Vol.~X...}</code> — you are submitting to IEEE IoT Journal, not IEEE Transactions on Edge Computing. This is a clear error that tells reviewers the paper was not prepared specifically for this venue.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Change to: <code>\markboth{IEEE Internet of Things Journal,~Vol.~X, No.~X, Month~2026}</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Bulleted/numbered lists used excessively in the body — not standard IEEE journal prose</span>
+    </div>
+    <div class="issue-body">
+      <p>IEEE journal papers are written in flowing academic prose, not bulleted or numbered lists. You use enumerated lists extensively: the Introduction challenges list, the contributions list, the Hyperparameters list, the "Key observations" list, the "Key findings" list, the Limitations list, the Future Work list — all as raw <code>\begin{enumerate}</code> or <code>\begin{itemize}</code>. The contributions and limitations lists are appropriate, but "Key observations" should be integrated as analytical paragraphs.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Convert the "Key observations" (Section V-A), "Key findings" (Section VI-B), and hyperparameter lists into proper prose paragraphs. For example, instead of "1. IID vs non-IID: ...", write: "As shown in Table I, FedAvg IID achieves near-perfect source accuracy of 98.92%, outperforming the centralized baseline on the target domain (21.03% vs. 17.46%). This suggests that..."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Abstract is too long and technically contradictory</span>
+    </div>
+    <div class="issue-body">
+      <p>The abstract (174 words) is at the upper limit and contains an internal contradiction: it says "non-IID federated learning achieves 19.44% target accuracy vs. 17.46% for centralized" but Table 1 shows the best FL method (FedAvg non-IID) achieves 19.44% accuracy but only 12.43% F1, while the abstract leads with F1 as the primary metric elsewhere. IEEE IoT-J abstracts should be 150–200 words with a single clear metric story.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Rewrite the abstract to consistently use one metric (macro-F1 is more informative for imbalanced datasets). State the best result clearly: "achieving a target macro-F1 of 10.4% (FedAvg non-IID) compared to 11.8% for centralized, while maintaining 92% source accuracy with full data privacy."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Method section lacks a system architecture figure</span>
+    </div>
+    <div class="issue-body">
+      <p>There is no system diagram showing the overall pipeline. IEEE IoT-J papers almost always include an architecture figure in the Method section. Reviewers expect to see a visual showing: clients → local training → aggregation → global model → quantization → edge deployment.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Create a system overview figure (e.g., TikZ or Inkscape) and add it as Figure 1. This is one of the most impactful additions you can make for reviewers who skim papers by figure first.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Writing quality: informal phrases and structural issues</span>
+    </div>
+    <div class="issue-body">
+      <div class="writing-example">
+        <div class="label label-bad">❌ Too Informal / Weak</div>
+        <p>"Our work demonstrates that federated learning is a viable framework..." — "demonstrates" is overused; "viable" is vague.</p>
+      </div>
+      <div class="writing-example">
+        <div class="label label-good">✓ IEEE Journal Style</div>
+        <p>"The proposed framework establishes that federated learning achieves competitive target-domain performance [X%] relative to centralized training [Y%], while preserving client data privacy — a critical requirement for agricultural IoT deployments."</p>
+      </div>
+      <div class="writing-example">
+        <div class="label label-bad">❌ Passive + Vague</div>
+        <p>"Future work should explore unsupervised domain adaptation..." — Discussion sections should not use "should"; they make concrete recommendations.</p>
+      </div>
+      <div class="writing-example">
+        <div class="label label-good">✓ IEEE Journal Style</div>
+        <p>"Future work will investigate unsupervised domain adaptation via adversarial feature alignment to reduce the 71.23 pp source–target macro-F1 gap observed in this study."</p>
+      </div>
+      <p style="margin-top:12px; font-size:13.5px; color: var(--text-muted);">Also: Section VI-B uses <code>\textit{Key findings:}</code> followed by a list — this is blog-style formatting, not IEEE prose.</p>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Duplicate Acknowledgment sections</span>
+    </div>
+    <div class="issue-body">
+      <p>There are two Acknowledgment sections: one after the Conclusion (line 780) and one after Appendix B (line 923). Only one should appear, placed after the Conclusion and before the References.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Remove the second Acknowledgment (lines 922–925) and keep only the one after the Conclusion. Expand it slightly to mention any funding source or institutional support, which reviewers note as a sign of credibility.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Bibliography format does not follow IEEE style</span>
+    </div>
+    <div class="issue-body">
+      <p>Your bibliography entries use APA-style formatting (Author (Year). "Title." Journal) instead of IEEE format. IEEE style: [#] Author initials. Surname, "Title," <em>Journal/Conf.</em>, vol. X, no. Y, pp. Z–Z, Month Year. Also, references [1] (PlantVillage) and [5] (Hinton KD) are arXiv preprints — for a journal paper, use the published venue if available.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Switch to BibTeX with <code>IEEEtran.bst</code> bibliography style for automatic IEEE formatting. Example: <code>\bibliographystyle{IEEEtran}</code> and <code>\bibliography{references}</code>. This is the standard approach and handles formatting automatically. For the Hughes (PlantVillage) and Hinton (KD) arXiv papers, find their published versions (PLOS ONE 2016 and NeurIPS Workshop 2015 respectively) and cite those instead.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 6 ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num teal">06</span>
+    <span class="section-title">Technical Accuracy and Presentation Issues</span>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">Communication cost figure is misleading — all lines overlap perfectly</span>
+    </div>
+    <div class="issue-body">
+      <p>Figure 3 (Cumulative Communication Cost) shows 6 lines that are completely overlapping — indistinguishable. The caption claims "FedProx non-IID + KD incurs highest cost (~900 MB)... Non-IID variants show steeper slopes" but the figure shows a single line. This figure provides zero information and will be questioned by reviewers.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Either (a) fix the data to show actual differences between methods (if they truly have identical cost, say so in text and remove the figure), or (b) replace with a bar chart showing total communication cost per method, which would show differences more clearly. If costs are truly identical, remove this figure and devote space to a more informative analysis.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-major">Major</span>
+      <span class="issue-title">The "accuracy_vs_model_size" figure is uninformative — all points cluster at x=6.2</span>
+    </div>
+    <div class="issue-body">
+      <p>Figure 6 plots Target F1 vs. Model Size, but since all methods use the same MobileNetV3-Small (6.22 MB), all points cluster at x≈6.2 with no variation on the x-axis. The figure illustrates nothing about the accuracy–size trade-off. The caption even admits this: "hence clustering near x=6.2."</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Replace with a figure that actually shows the compression trade-off: plot the FP32 (6.25 MB), INT8 (1.76 MB), and optionally a pruned variant, showing target and source accuracy at each point. This makes the quantization contribution visually compelling. Alternatively, include comparison against larger models (ResNet-50, EfficientNet-B0) to justify MobileNetV3 choice.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Placeholder email addresses in author affiliations</span>
+    </div>
+    <div class="issue-body">
+      <p>The author footnote uses <code>@example.edu</code> email addresses. While this may be intentional for blind review, IEEE IoT-J requires real institutional affiliations and contact information. Also, the university/institution name is missing.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Add your actual institution (e.g., "Department of CSE, [University Name], [City, Country]") and real institutional emails. If submitting for blind review, check the IoT-J submission guidelines — IEEE journals typically do not use fully blind review, so author information should be complete.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-header">
+      <span class="severity sev-minor">Minor</span>
+      <span class="issue-title">Equation (1) has a notation inconsistency</span>
+    </div>
+    <div class="issue-body">
+      <p>Equation (1) shows the FedAvg update as a gradient step, but this is technically the server aggregation, not a local gradient step. The standard FedAvg formulation aggregates model weights, not gradients. This conflation may confuse ML reviewers.</p>
+      <div class="fix">
+        <strong>Fix</strong>
+        <p>Either use the standard weight-averaging form: <code>w^(t+1) = Σ_k (n_k/n) w_k^(t+1)</code>, or clarify in text that Eq. (1) represents the equivalent gradient interpretation. Also ensure the appendix formulation is consistent with the main text.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 7 — SUMMARY ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <span class="section-title">Pre-Submission Checklist</span>
+  </div>
+
+  <ul class="checklist">
+    <li><span class="check-icon check-x">✗</span> References ≥ 40 (currently: 10)</li>
+    <li><span class="check-icon check-x">✗</span> PlantDoc dataset paper cited</li>
+    <li><span class="check-icon check-x">✗</span> Incorrect reference [6] (DistilBERT) fixed</li>
+    <li><span class="check-icon check-x">✗</span> Multiple runs with mean ± std reported</li>
+    <li><span class="check-icon check-x">✗</span> "Local Only" reframed as oracle, not lower bound</li>
+    <li><span class="check-icon check-x">✗</span> System architecture figure added</li>
+    <li><span class="check-icon check-x">✗</span> Journal header fixed (IoT-J, not Edge Computing)</li>
+    <li><span class="check-icon check-x">✗</span> Duplicate Acknowledgment removed</li>
+    <li><span class="check-icon check-x">✗</span> Communication cost figure fixed (lines overlap)</li>
+    <li><span class="check-icon check-x">✗</span> Accuracy-vs-model-size figure replaced</li>
+    <li><span class="check-icon check-x">✗</span> Bibliography converted to IEEEtran BibTeX style</li>
+    <li><span class="check-icon check-x">✗</span> Related work expanded to 800–1500 words</li>
+    <li><span class="check-icon check-x">✗</span> KD ablation study (τ × α grid) added</li>
+    <li><span class="check-icon check-x">✗</span> IoT system context (protocols, architecture) added</li>
+    <li><span class="check-icon check-warn">△</span> Experiment scale: ≥ 20 clients tested (currently: 10)</li>
+    <li><span class="check-icon check-warn">△</span> Prior work comparison table added</li>
+    <li><span class="check-icon check-warn">△</span> Author institutional information complete</li>
+    <li><span class="check-icon check-warn">△</span> "Key observations" lists converted to prose paragraphs</li>
+    <li><span class="check-icon check-ok">✓</span> IEEEtran journal class used correctly</li>
+    <li><span class="check-icon check-ok">✓</span> Real edge hardware (Galaxy A31) validated</li>
+    <li><span class="check-icon check-ok">✓</span> INT8 quantization with compression ratio reported</li>
+    <li><span class="check-icon check-ok">✓</span> Both FedAvg and FedProx compared</li>
+    <li><span class="check-icon check-ok">✓</span> IID vs non-IID comparison included</li>
+    <li><span class="check-icon check-ok">✓</span> Limitations section present</li>
+  </ul>
+</div>
+
+
+<!-- ═══════════════════════════════ PRIORITY ACTION PLAN ═══════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <span class="section-title">Prioritized Action Plan</span>
+  </div>
+
+  <div class="priority-box">
+    <h3>Must Fix Before Any Submission</h3>
+    <ol class="priority-list">
+      <li>Expand references from 10 → 45–55. Use the citation gap table in Section 01 as a checklist. Fix the incorrect DistilBERT reference and add the missing PlantDoc citation.</li>
+      <li>Re-run all experiments with 3–5 random seeds. Update Table I with mean ± std. Add a brief significance note for key pairwise comparisons.</li>
+      <li>Reframe the "Local Only" baseline as a target-domain oracle, not a "lower bound." Update all figures, captions, and text accordingly.</li>
+      <li>Fix the journal header (line 393) to reflect IEEE IoT-J. Remove one of the two duplicate Acknowledgment sections.</li>
+      <li>Replace the uninformative communication cost figure and accuracy-vs-model-size figure with figures that show actual variation.</li>
+      <li>Expand Related Work to 800–1500 words with 20–30 cited papers. Add a prior-work comparison table.</li>
+      <li>Add a system architecture figure showing the IoT pipeline (Figure 1).</li>
+      <li>Convert bibliography to IEEEtran BibTeX format (<code>\bibliographystyle{IEEEtran}</code>).</li>
+    </ol>
+  </div>
+
+  <div class="priority-box" style="background: linear-gradient(135deg, #0a1f14 0%, #0d2a1e 100%); border-color: var(--accent4);">
+    <h3 style="color: var(--accent4);">Strongly Recommended (Major Revision Level)</h3>
+    <ol class="priority-list">
+      <li>Add a KD hyperparameter ablation study (τ ∈ {1,2,4,8} × α ∈ {0.1,0.3,0.7}) to turn the negative KD result into a rigorous finding.</li>
+      <li>Scale FL simulation to 20–50 clients with partial participation to strengthen IoT-J relevance.</li>
+      <li>Add IoT-specific context: system diagram, network constraints discussion, comparison with bandwidth-limited FL variants.</li>
+      <li>Convert all "Key observations" and "Key findings" enumerated lists in the Results section to flowing analytical prose.</li>
+      <li>Consider adding a lightweight domain adaptation experiment (few-shot fine-tuning on target) to dramatically improve target F1 and create a stronger main result.</li>
+    </ol>
+  </div>
+</div>
+
+
+<div class="footer">
+  Expert Review Report · IEEE IoT-J Submission Preparation · May 2026 · For: "Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices"
+</div>
+
+</body>
+</html>
