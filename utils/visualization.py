@@ -54,7 +54,7 @@ _LABEL_MAP: Dict[str, str] = {
     "fedavg_noniid_kd":     "FedAvg non-IID + KD",
     "fedprox_noniid_kd":    "FedProx non-IID + KD",
     "centralized":          "Centralized (upper bound)",
-    "local_only":           "Local Only (lower bound)",
+    "local_only":           "Target-Domain Oracle",
 }
 
 _FIG_DPI   = 150
@@ -341,16 +341,17 @@ def plot_communication_efficiency(
     output_path: Path,
     model_size_mb: float = 6.22,
     num_clients: int = 10,
-    title: str = "Cumulative Communication Cost vs Rounds",
+    title: str = "Communication Cost per Method (All Rounds)",
 ) -> Path:
-    """Line plot: cumulative upload MB vs communication round.
+    """Bar chart: total communication cost per FL method.
 
-    Communication cost per round = model_size_mb × num_clients (upload only).
+    Since all methods have identical per-round communication cost
+    (model_size_mb × num_clients), this chart shows total communication
+    cost = num_rounds × per-round cost for each method.
 
     Args:
-        histories:     {experiment_name: [value_per_round]} — used only for
-                       round counts. The communication cost is derived from
-                       model_size_mb × num_clients × round.
+        histories:     {experiment_name: [value_per_round]} — used to extract
+                       method name and number of rounds.
         output_path:   Destination PNG path.
         model_size_mb: Student model size in MB.
         num_clients:   Number of FL clients.
@@ -359,27 +360,43 @@ def plot_communication_efficiency(
     Returns:
         Path to saved PNG.
     """
-    mb_per_round = model_size_mb * num_clients   # all clients upload each round
+    mb_per_round = model_size_mb * num_clients   # constant for all methods
 
-    fig, ax = plt.subplots(figsize=_FIG_SIZE)
+    # Extract method names and total communication cost
+    methods = []
+    costs_mb = []
+    colors_list = []
 
     for name, values in histories.items():
         num_rounds = len(values)
-        rounds       = list(range(num_rounds))
-        cumul_mb     = [mb_per_round * (r + 1) for r in rounds]
-        ax.plot(
-            rounds, cumul_mb,
-            color=_get_color(name),
-            label=_get_label(name),
-            linewidth=2,
-        )
+        total_mb = mb_per_round * num_rounds
+        methods.append(_get_label(name))
+        costs_mb.append(total_mb)
+        colors_list.append(_get_color(name))
 
-    ax.set_xlabel("Communication Round", fontsize=12)
-    ax.set_ylabel("Cumulative Upload (MB)", fontsize=12)
+    fig, ax = plt.subplots(figsize=(11, 6))
+    bars = ax.bar(range(len(methods)), costs_mb, color=colors_list, 
+                   edgecolor="white", linewidth=1.0, width=0.7)
+
+    # Add value labels on bars
+    for bar, cost in zip(bars, costs_mb):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, height + (max(costs_mb) * 0.02),
+                f"{cost:.0f} MB",
+                ha="center", va="bottom", fontsize=10, fontweight="bold")
+
+    # Add note about per-round cost
+    note_text = f"Per-round cost: {mb_per_round:.1f} MB ({model_size_mb:.2f} MB/client × {num_clients} clients)"
+    ax.text(0.5, 0.98, note_text, transform=ax.transAxes,
+            fontsize=9, ha="center", va="top", color="gray",
+            bbox=dict(boxstyle="round,pad=0.5", facecolor="lightyellow", alpha=0.7))
+
+    ax.set_xticks(range(len(methods)))
+    ax.set_xticklabels(methods, rotation=25, ha="right", fontsize=10)
+    ax.set_ylabel("Total Communication (MB)", fontsize=12)
     ax.set_title(title, fontsize=14, fontweight="bold")
-    ax.legend(fontsize=9)
-    ax.grid(True, linestyle="--", alpha=0.4)
-    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x/1024:.1f} GB" if x >= 1024 else f"{x:.0f} MB"))
+    ax.set_ylim(0, max(costs_mb) * 1.2 if costs_mb else 1.0)
+    ax.grid(True, axis="y", linestyle="--", alpha=0.4)
 
     return _save(fig, Path(output_path))
 
