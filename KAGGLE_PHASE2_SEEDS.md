@@ -251,7 +251,10 @@ from experiments.experiment_config import EXPERIMENT_SUITE, ExperimentConfig
 from data.dataset_loaders import PlantDocDataset
 from data.augmentation import AugmentationPipeline
 from models.model_factory import get_teacher_and_student
-from evaluation.cross_domain_eval import evaluate_on_plantdoc
+from evaluation.cross_domain_eval import CrossDomainEvaluator
+from evaluation.metrics import compute_all_metrics
+from data.class_mapping import PLANTVILLAGE_CLASSES
+from data.data_utils import make_dataloader
 from utils.logging_utils import setup_root_logger
 from utils.reproducibility import set_seeds
 
@@ -264,7 +267,7 @@ results_root.mkdir(parents=True, exist_ok=True)
 setup_root_logger(results_root)
 
 data_root = get_data_root(cfg, "plantdoc_test")
-aug = AugmentationPipeline(cfg)
+val_transform = AugmentationPipeline.get_test_transforms(cfg["data"])
 
 all_results = {
     "timestamp": datetime.now().isoformat(),
@@ -323,7 +326,7 @@ for seed in ALL_SEEDS:
             
             # Load N random unlabeled PlantDoc images
             random.seed(seed)
-            full_plantdoc = PlantDocDataset(data_root, transform=aug.get_val_transform())
+            full_plantdoc = PlantDocDataset(data_root, transform=val_transform)
             adapt_indices = random.sample(range(len(full_plantdoc)), min(N_ADAPT_IMAGES, len(full_plantdoc)))
             adapt_subset  = Subset(full_plantdoc, adapt_indices)
             adapt_loader  = DataLoader(adapt_subset, batch_size=N_ADAPT_IMAGES, shuffle=False)
@@ -335,9 +338,28 @@ for seed in ALL_SEEDS:
             student.eval()
             
             # Step 4: Re-evaluate on full PlantDoc test set
-            adapted_res = evaluate_on_plantdoc(student, cfg, device)
-            adapted_target_f1  = float(adapted_res.get("macro_f1", 0)) * 100
-            adapted_target_acc = float(adapted_res.get("accuracy",  0)) * 100
+            batch_size = cfg["federated_learning"].get("batch_size", 32)
+            num_workers = cfg["environment"].get("num_workers", 2)
+            test_tf = AugmentationPipeline.get_test_transforms(cfg["data"])
+            target_ds_test = PlantDocDataset(data_root, split="test", transform=test_tf, seed=seed)
+            target_loader_test = make_dataloader(
+                target_ds_test, batch_size=batch_size, shuffle=False,
+                num_workers=num_workers, seed=seed,
+            )
+            
+            evaluator = CrossDomainEvaluator(
+                model=student,
+                source_loader=None,
+                target_loader=target_loader_test,
+                device=device,
+                class_names=PLANTVILLAGE_CLASSES
+            )
+            tgt_preds, tgt_targets = evaluator.evaluate_loader(target_loader_test)
+            tgt_metrics = compute_all_metrics(
+                tgt_preds, tgt_targets, len(PLANTVILLAGE_CLASSES), PLANTVILLAGE_CLASSES
+            )
+            adapted_target_f1  = float(tgt_metrics.get("macro_f1", 0)) * 100
+            adapted_target_acc = float(tgt_metrics.get("accuracy",  0)) * 100
             
             improvement_f1  = adapted_target_f1  - baseline_target_f1
             improvement_acc = adapted_target_acc - baseline_target_acc
