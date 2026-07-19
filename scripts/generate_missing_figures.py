@@ -150,8 +150,7 @@ def generate_accuracy_vs_size():
         marker = 'o'
         ax.scatter(d['size'], d['acc'], s=120, color=color, alpha=0.7, edgecolors='black', linewidth=1, marker=marker)
     
-    # ViT teacher (larger, higher source acc)
-    ax.scatter(86.0, 0.995, s=200, color='gray', alpha=0.5, marker='*', edgecolors='black', linewidth=1.5, label='ViT Teacher (not deployed)')
+
     
     # INT8 quantized (smaller)
     ax.scatter(1.76, 0.9880, s=150, color='orange', alpha=0.8, edgecolors='black', linewidth=1.5, marker='s', label='INT8 Quantized (deployed)')
