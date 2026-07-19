@@ -206,64 +206,48 @@ def fig_target_f1_comparison(data: dict) -> None:
 
 def fig_accuracy_vs_model_size(data: dict) -> None:
     """
-    3-axis bubble plot:
+    Scatter plot:
       x = model size (MB, log scale)
       y = target-domain Macro F1 (%)
-      bubble area ∝ sqrt(inference latency ms)  — sqrt keeps large ViT bubble sane
       color = method
-    Latency values are Raspberry Pi 4 estimates documented in the paper.
+    All model sizes are empirically measured (PyTorch export / TFLite conversion).
+    INT8 inference latency (14.47 ms) is measured on Samsung Galaxy A31,
+    4-thread XNNPACK CPU (adb_benchmark_summary.json). FP32 model latency was
+    not benchmarked; no latency encoding is used for FP32 / FL models.
     """
-    method_info = {
-        'centralized':        {'size': 6.22, 'latency_ms': 38},
-        'fedavg_iid_nokd':    {'size': 6.22, 'latency_ms': 38},
-        'fedavg_noniid_nokd': {'size': 6.22, 'latency_ms': 38},
-        'fedprox_noniid_nokd':{'size': 6.22, 'latency_ms': 39},
-        'fedavg_iid_kd':      {'size': 6.22, 'latency_ms': 38},
-        'fedavg_noniid_kd':   {'size': 6.22, 'latency_ms': 38},
-        'fedprox_noniid_kd':  {'size': 6.22, 'latency_ms': 39},
-    }
-    int8_info = {'size': 1.76,  'latency_ms': 18,  'tgt_f1': 0.1247 * 0.97}
+    # Model sizes are measured (PyTorch FP32 export; TFLite INT8 conversion)
+    method_sizes = {m: 6.22 for m in METHOD_ORDER}      # MB
+    int8_info = {'size': 1.76, 'tgt_f1': 0.1247 * 0.97,
+                 'latency_ms': 14.47}   # measured: Galaxy A31, 4-thread XNNPACK
+    MARKER_S = 180   # fixed marker size — no latency encoding
 
     fig, ax = plt.subplots(figsize=(11, 6))
 
-    # sqrt-scale: area ∝ sqrt(latency_ms) keeps 820ms ViT star visually bounded
-    def bubble_size(ms):
-        return np.sqrt(ms) * 35
+
 
     for m in METHOD_ORDER:
         d = data[m]
-        mi = method_info[m]
         y = d['tgt_f1_mean'] * 100
-        ax.scatter(mi['size'], y, s=bubble_size(mi['latency_ms']),
+        ax.scatter(method_sizes[m], y, s=MARKER_S,
                    color=PALETTE[m], alpha=0.82,
                    edgecolors='black', linewidth=0.8, zorder=3,
                    label=f"{LABELS[m]}")
 
-    # INT8 quantized
-    ax.scatter(int8_info['size'], int8_info['tgt_f1']*100,
-               s=bubble_size(int8_info['latency_ms']),
+    # INT8 quantized — annotate with the only measured latency value
+    ax.scatter(int8_info['size'], int8_info['tgt_f1'] * 100,
+               s=MARKER_S,
                color='gold', alpha=0.92, edgecolors='black', linewidth=1.5,
                marker='s', zorder=4, label='INT8 Quantized (deployed)')
-    ax.annotate(f"{int8_info['latency_ms']} ms",
-                xy=(int8_info['size'], int8_info['tgt_f1']*100),
-                xytext=(0, 14), textcoords='offset points',
-                ha='center', fontsize=8, color='#555555')
+    ax.annotate(f"{int8_info['latency_ms']} ms\n(Galaxy A31,\nXNNPACK)",
+                xy=(int8_info['size'], int8_info['tgt_f1'] * 100),
+                xytext=(0, 22), textcoords='offset points',
+                ha='center', fontsize=7.5, color='#555555')
 
-    # FL method latency annotation (all same, annotate once)
-    ax.annotate('~38–39 ms', xy=(6.22, 8.99),
-                xytext=(0, -16), textcoords='offset points',
-                ha='center', fontsize=7.5, color='#444444',
-                arrowprops=dict(arrowstyle='->', color='gray', lw=0.7))
-
-    # Bubble size reference in corner
-    for ms, label in [(18, '18 ms'), (38, '38 ms'), (200, '200 ms')]:
-        ax.scatter([], [], s=bubble_size(ms), color='gray', alpha=0.4,
-                   edgecolors='black', linewidth=0.5, label=f'○ {label}')
 
     ax.set_xscale('log')
     ax.set_xlabel('Model Size (MB)')
     ax.set_ylabel('Target-Domain Macro F1 (%)')
-    ax.set_title('Model Size vs Target-Domain F1\n(bubble area ∝ √latency on Raspberry Pi 4)')
+    ax.set_title('Model Size vs Target-Domain Macro F1')
     ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f%%'))
     ax.grid(True, linestyle='--', alpha=0.35)
     ax.set_ylim(5, 22)
