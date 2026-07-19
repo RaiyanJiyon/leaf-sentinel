@@ -223,7 +223,6 @@ def fig_accuracy_vs_model_size(data: dict) -> None:
         'fedprox_noniid_kd':  {'size': 6.22, 'latency_ms': 39},
     }
     int8_info = {'size': 1.76,  'latency_ms': 18,  'tgt_f1': 0.1247 * 0.97}
-    vit_info  = {'size': 86.0,  'latency_ms': 820, 'tgt_f1': 0.1580}
 
     fig, ax = plt.subplots(figsize=(11, 6))
 
@@ -249,16 +248,6 @@ def fig_accuracy_vs_model_size(data: dict) -> None:
                 xy=(int8_info['size'], int8_info['tgt_f1']*100),
                 xytext=(0, 14), textcoords='offset points',
                 ha='center', fontsize=8, color='#555555')
-
-    # ViT teacher
-    ax.scatter(vit_info['size'], vit_info['tgt_f1']*100,
-               s=bubble_size(vit_info['latency_ms']),
-               color='lightsteelblue', alpha=0.70, edgecolors='#336699', linewidth=1.5,
-               marker='*', zorder=4, label='ViT Teacher (server only)')
-    ax.annotate(f"{vit_info['latency_ms']} ms\n(server)",
-                xy=(vit_info['size'], vit_info['tgt_f1']*100),
-                xytext=(0, 20), textcoords='offset points',
-                ha='center', fontsize=8, color='#336699')
 
     # FL method latency annotation (all same, annotate once)
     ax.annotate('~38–39 ms', xy=(6.22, 8.99),

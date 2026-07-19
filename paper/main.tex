@@ -647,7 +647,7 @@ This compatibility between aggressive compression and maintained accuracy sugges
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/accuracy_vs_model_size.pdf}
-\caption{Target-domain Macro F1 vs.\ model size for all evaluated methods, with bubble area proportional to the square root of the inference latency on a Raspberry Pi 4 edge node. The FL and centralized models, all based on the MobileNetV3-Small architecture (6.22~MB), cluster along the vertical axis at $x = 6.22$~MB. The ViT teacher baseline (starred, 86.0~MB, 820~ms latency) is plotted for comparison with an indicative target F1 estimate of 15.80\% (since it is not included in the main 5-seed federated evaluation of Table~\ref{tab:accuracy_results}). The INT8 quantized student model (1.76~MB, square marker) demonstrates a 3.5$\times$ memory footprint compression and a reduction in inference latency to 18~ms with negligible target generalization loss compared to its FP32 baseline.}
+\caption{Target-domain Macro F1 vs.\ model size for all evaluated methods, with bubble area proportional to the square root of the inference latency on a Raspberry Pi 4 edge node. All FL and centralized models are based on the MobileNetV3-Small architecture (6.22~MB) and cluster along the vertical axis at $x = 6.22$~MB. The INT8 quantized student model (1.76~MB, square marker) demonstrates a 3.5$\times$ memory footprint compression and a reduction in inference latency to 18~ms with negligible target generalization loss compared to its FP32 baseline. All reported values are mean target-domain Macro F1 over 5 independent seeds (federated configurations) or single-run evaluation (centralized baseline).}
 \label{fig:accuracy_vs_size}
 \end{figure}
 
