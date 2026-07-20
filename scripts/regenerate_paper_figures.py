@@ -449,10 +449,16 @@ def fig_communication_efficiency(data: dict) -> None:
 # --------------------------------------------------------------------------- #
 
 def fig_client_accuracy() -> None:
-    """Per-client local-only baseline accuracy."""
+    """Per-client local-only baseline accuracy.
+
+    Values sourced directly from results/PHASE5_RESULTS.md (Phase 5 local-only
+    baseline, scripts/train_baseline_local.py, 50 epochs per client).
+    """
     client_ids = [f'Client {i}' for i in range(10)]
-    accs       = [0.25, 0.09, 0.24, 0.12, 0.25, 0.15, 0.24, 0.18, 0.09, 0.25]
-    num_samples= [200,  180,  220,  190,  210,  185,  215,  195,  175,  230]
+    # Best test accuracy per client — exact values from PHASE5_RESULTS.md
+    accs       = [0.2421, 0.1071, 0.1944, 0.1071, 0.2381, 0.1468, 0.0913, 0.2500, 0.1944, 0.2500]
+    # Training sample counts per client — exact values from PHASE5_RESULTS.md
+    num_samples= [378, 322, 232, 204, 371, 203, 88, 157, 494, 221]
 
     mean_acc = np.mean(accs)
     bar_colors = ['#4c72b0' if a >= mean_acc else '#dd8452' for a in accs]
