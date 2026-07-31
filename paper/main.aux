@@ -66,45 +66,45 @@
 \newlabel{sec:experiments}{{IV}{3}{}{section.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Datasets}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Baselines}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Hyperparameters}{3}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Comparison of Proposed Framework against Prior Literature in Plant Disease Detection}}{4}{}\protected@file@percent }
 \newlabel{tab:related_work_comparison}{{I}{4}{}{table.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The proposed end-to-end framework. During \emph  {training}, a ViT-Base Teacher is loaded locally on each client alongside the global model update to provide soft-label supervision; only lightweight MobileNetV3 Student weights are returned to the server for aggregation. After convergence, the Student is quantized to INT8 TFLite format. During \emph  {inference}, only the compact Student (1.76~MB) executes on-device via XNNPACK; the Teacher is not deployed.}}{4}{}\protected@file@percent }
 \newlabel{fig:iot_architecture}{{1}{4}{}{figure.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Results: Mean $\pm $ Std over 5 independent seeds for federated configurations; baseline models are reported as single-run evaluations. Src/Tgt = Source/Target domain.}}{4}{}\protected@file@percent }
 \newlabel{tab:accuracy_results}{{II}{4}{}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Hyperparameters}{4}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Results}{4}{}\protected@file@percent }
 \newlabel{sec:results}{{V}{4}{}{section.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Source and Target Accuracy}{4}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Domain Gap Analysis}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Training Convergence and Loss}{4}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Domain gap (source vs.\ target macro-F1) per method. Blue bars show source F1 (PlantVillage) and red bars show target F1 (PlantDoc). FedProx non-IID + KD shows the smallest source--target F1 gap, but this is driven by reduced source accuracy rather than improved target generalization. The local-only column represents a target-domain oracle trained directly on PlantDoc, not a valid FL baseline.}}{5}{}\protected@file@percent }
 \newlabel{fig:domain_gap}{{2}{5}{}{figure.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Target Domain Performance}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Training Convergence and Loss}{5}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces FL training convergence: local client training accuracy (\texttt  {mean\_train\_acc}, averaged across clients per round; \emph  {not} the held-out source test accuracy in Table~\ref {tab:accuracy_results}) vs.\ communication round. Only configurations for which per-round \texttt  {federated\_log.csv} files are retained are shown. FedAvg IID (no KD) is plotted as a solid line with $\pm 1$ std shading across 6 development/reproducibility runs. FedAvg IID + KD is a single retained run, shown as a dashed line with no std band. Per-round logs for FedAvg non-IID, FedProx non-IID, FedAvg non-IID + KD, and FedProx non-IID + KD were not retained and are therefore absent. Terminal accuracy for all configurations is reported in Table~\ref {tab:accuracy_results}.}}{5}{}\protected@file@percent }
 \newlabel{fig:convergence}{{3}{5}{}{figure.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Mean local client training loss (\texttt  {mean\_train\_loss}) per communication round. Only configurations for which per-round \texttt  {federated\_log.csv} files are retained are shown. FedAvg IID (no KD) is a solid line with $\pm 1$ std shading across 6 development/reproducibility runs. FedAvg IID + KD is a single retained run, shown as a dashed line with no std band. The elevated loss of FedAvg IID + KD relative to FedAvg IID (no KD) reflects the KL-divergence distillation penalty throughout training. Per-round logs for FedAvg non-IID, FedProx non-IID, FedAvg non-IID + KD, and FedProx non-IID + KD were not retained and are therefore absent.}}{5}{}\protected@file@percent }
 \newlabel{fig:loss_curves}{{4}{5}{}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Target Domain Performance}{5}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Target domain (PlantDoc) macro-F1 across all methods, ranked from highest to lowest. FedAvg non-IID (no KD) achieves the highest target F1 among non-IID FL methods (11.21 $\pm $ 1.51\%), while KD variants consistently score lower, confirming the statistically significant degradation introduced by knowledge distillation under extreme domain shift. The local-only bar represents the target-domain oracle (trained directly on PlantDoc) and is not directly comparable to FL methods trained solely on source data.}}{6}{}\protected@file@percent }
 \newlabel{fig:target_f1}{{5}{6}{}{figure.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Privacy-Preserving Batch Normalization Adaptation}{6}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Model Compression Trade-off}{6}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-G}}Communication Efficiency}{6}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Target-domain Macro F1 vs.\ model size for all evaluated methods. All FL and centralized configurations use the MobileNetV3-Small architecture (6.22~MB FP32). The INT8 quantized student model (1.76~MB, square marker) achieves 14.47~ms inference latency on a Samsung Galaxy A31 using 4-thread XNNPACK CPU delegation (measured; see Table~\ref {tab:latency}), representing a 3.4$\times $ memory footprint reduction with negligible target generalization loss. FP32 model inference latency was not benchmarked on the deployment device and is therefore not encoded in this figure. All F1 values are mean target-domain Macro F1 over 5 independent seeds (federated configurations) or single-run evaluation (centralized baseline).}}{7}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Target-domain Macro F1 vs.\ model size for all evaluated methods. All FL and centralized configurations use the MobileNetV3-Small architecture (5.96~MB FP32). The INT8 quantized student model (1.76~MB, square marker) achieves 14.47~ms inference latency on a Samsung Galaxy A31 using 4-thread XNNPACK CPU delegation (measured; see Table~\ref {tab:latency}), representing a 3.4$\times $ memory footprint reduction with negligible target generalization loss. FP32 model inference latency was not benchmarked on the deployment device and is therefore not encoded in this figure. All F1 values are mean target-domain Macro F1 over 5 independent seeds (federated configurations) or single-run evaluation (centralized baseline).}}{7}{}\protected@file@percent }
 \newlabel{fig:accuracy_vs_size}{{6}{7}{}{figure.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Total cumulative communication cost (MB upload + download) per client over 20 training rounds. All FL methods incur identical communication costs (249~MB per client) since they share the MobileNetV3-Small architecture (6.22~MB) and train for the same number of communication rounds. The yellow dashed line shows the 3.5$\times $ reduction achieved by utilizing the INT8 quantized model (70~MB).}}{7}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Total cumulative communication cost (MB upload + download) per client over 20 training rounds. All FL methods incur identical communication costs (249~MB per client) since they share the MobileNetV3-Small architecture (5.96~MB) and train for the same number of communication rounds. The yellow dashed line shows the 3.4$\times $ reduction achieved by utilizing the INT8 quantized model (70~MB).}}{7}{}\protected@file@percent }
 \newlabel{fig:comm_cost}{{7}{7}{}{figure.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-H}}Per-Client Performance}{7}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Per-client best accuracy trained locally on partitioned data (local-only baseline, 50 epochs, results/PHASE5\_RESULTS.md). Clients 0, 4, 7, and 9 achieve 24--25\% accuracy; clients 2 and 8 achieve 19.44\%; and clients 1, 3, 5, and 6 achieve only 9--15\% (mean = 18.2\%, min = 9.13\% at Client~6). Sample counts range from 88 (Client 6) to 494 (Client 8), reflecting the non-IID PlantDoc data partition. This high variance in local-only performance quantitatively validates the severe data heterogeneity across simulated federated clients.}}{7}{}\protected@file@percent }
 \newlabel{fig:client_accuracy}{{8}{7}{}{figure.8}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Model Size and Compression Ratio}}{7}{}\protected@file@percent }
 \newlabel{tab:compression}{{III}{7}{}{table.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Edge Deployment}{7}{}\protected@file@percent }
-\newlabel{sec:deployment}{{VI}{7}{}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Benchmark Setup}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Latency Results}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-H}}Per-Client Performance}{7}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Inference Latency on Galaxy A31}}{8}{}\protected@file@percent }
 \newlabel{tab:latency}{{IV}{8}{}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Edge Deployment}{8}{}\protected@file@percent }
+\newlabel{sec:deployment}{{VI}{8}{}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Benchmark Setup}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Latency Results}{8}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Deployment Validation and Software Integration}{8}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Discussion}{8}{}\protected@file@percent }
 \newlabel{sec:discussion}{{VII}{8}{}{section.7}{}}
@@ -120,51 +120,50 @@
 \newlabel{sec:conclusion}{{VIII}{9}{}{section.8}{}}
 \bibstyle{IEEEtran}
 \bibdata{bibliography}
-\bibcite{ref:plantdisease1}{1}
-\bibcite{ref:plantdoc}{2}
-\bibcite{ref:iot_smart_agri}{3}
-\bibcite{ref:agri_iot_sensors}{4}
-\bibcite{ref:iot_smart_farming_review}{5}
-\bibcite{ref:cnn_plant_survey}{6}
-\bibcite{ref:plant_disease_survey2022}{7}
-\bibcite{ref:fl_iot_survey}{8}
-\bibcite{ref:cross_silo_fl}{9}
-\bibcite{ref:fl_fedavg}{10}
-\bibcite{ref:fl_non_iid_survey}{11}
-\bibcite{ref:fl_data_heterogeneity}{12}
-\bibcite{ref:fl_fedprox}{13}
-\bibcite{ref:scaffold}{14}
-\bibcite{ref:fl_heterogeneous_iot}{15}
-\bibcite{ref:fl_efficiency}{16}
-\bibcite{ref:fl_agri1}{17}
-\bibcite{ref:fl_edge_resource}{18}
-\bibcite{ref:fl_agri_privacy}{19}
-\bibcite{ref:edge_ai_survey}{20}
-\bibcite{ref:edge_computing_agri}{21}
-\bibcite{ref:kd_original}{22}
-\bibcite{ref:kd_mobile_networks}{23}
-\bibcite{ref:mobilenetv3}{24}
+\bibcite{ref:plantdoc}{1}
+\bibcite{ref:iot_smart_agri}{2}
+\bibcite{ref:agri_iot_sensors}{3}
+\bibcite{ref:iot_smart_farming_review}{4}
+\bibcite{ref:cnn_plant_survey}{5}
+\bibcite{ref:plant_disease_survey2022}{6}
+\bibcite{ref:fl_iot_survey}{7}
+\bibcite{ref:cross_silo_fl}{8}
+\bibcite{ref:fl_fedavg}{9}
+\bibcite{ref:fl_non_iid_survey}{10}
+\bibcite{ref:fl_data_heterogeneity}{11}
+\bibcite{ref:fl_fedprox}{12}
+\bibcite{ref:scaffold}{13}
+\bibcite{ref:fl_heterogeneous_iot}{14}
+\bibcite{ref:fl_efficiency}{15}
+\bibcite{ref:fl_agri1}{16}
 \@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Dataset Class Distribution and Mapping}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{10}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Complete PlantDoc $\to $ PlantVillage Class Mapping for Target-Domain Evaluation}}{10}{}\protected@file@percent }
 \newlabel{tab:class_mapping}{{VI}{10}{}{table.6}{}}
-\@writefile{toc}{\contentsline {section}{References}{10}{}\protected@file@percent }
-\bibcite{ref:kd_iot}{25}
-\bibcite{ref:kd_survey_comprehensive}{26}
-\bibcite{ref:kd_fl_fusion}{27}
-\bibcite{ref:kd_fl_synergy}{28}
-\bibcite{ref:plantdisease_kd}{29}
-\bibcite{ref:kd_cross_domain}{30}
-\bibcite{ref:vit_dosovitskiy}{31}
-\bibcite{ref:quantization_survey}{32}
-\bibcite{ref:fl_quantization}{33}
-\bibcite{ref:plant_village_dataset}{34}
-\bibcite{ref:domain_gap_plants}{35}
-\bibcite{ref:plant_domain_shift}{36}
-\bibcite{ref:mobile_dl_agri}{37}
-\bibcite{ref:edge_tflite_eval}{38}
-\bibcite{ref:nnapi_android}{39}
-\bibcite{ref:xnnpack_cpu}{40}
-\bibcite{ref:tflite_bench_mobile}{41}
-\bibcite{ref:plantvillage_kaggle}{42}
-\bibcite{ref:plantdoc_kaggle}{43}
+\bibcite{ref:fl_edge_resource}{17}
+\bibcite{ref:fl_agri_privacy}{18}
+\bibcite{ref:edge_ai_survey}{19}
+\bibcite{ref:edge_computing_agri}{20}
+\bibcite{ref:kd_original}{21}
+\bibcite{ref:kd_mobile_networks}{22}
+\bibcite{ref:mobilenetv3}{23}
+\bibcite{ref:kd_iot}{24}
+\bibcite{ref:kd_survey_comprehensive}{25}
+\bibcite{ref:kd_fl_fusion}{26}
+\bibcite{ref:kd_fl_synergy}{27}
+\bibcite{ref:plantdisease_kd}{28}
+\bibcite{ref:kd_cross_domain}{29}
+\bibcite{ref:vit_dosovitskiy}{30}
+\bibcite{ref:quantization_survey}{31}
+\bibcite{ref:fl_quantization}{32}
+\bibcite{ref:plant_village_dataset}{33}
+\bibcite{ref:domain_gap_plants}{34}
+\bibcite{ref:plant_domain_shift}{35}
+\bibcite{ref:mobile_dl_agri}{36}
+\bibcite{ref:edge_tflite_eval}{37}
+\bibcite{ref:nnapi_android}{38}
+\bibcite{ref:xnnpack_cpu}{39}
+\bibcite{ref:tflite_bench_mobile}{40}
+\bibcite{ref:plantvillage_kaggle}{41}
+\bibcite{ref:plantdoc_kaggle}{42}
 \gdef \@abspage@last{11}

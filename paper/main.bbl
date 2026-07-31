@@ -21,11 +21,6 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{ref:plantdisease1}
-D.~P. Hughes and M.~Salath{\'e}, ``An open access repository of images on plant
-  health to enable the development of mobile disease diagnostics,'' \emph{arXiv
-  preprint arXiv:1511.08060}, 2015.
-
 \bibitem{ref:plantdoc}
 D.~Singh, N.~Jain, P.~Jain, P.~Kayal, S.~Kumawat, and N.~Batra, ``{PlantDoc}: A
   dataset for visual plant disease detection,'' in \emph{Proc. 7th ACM IKDD
