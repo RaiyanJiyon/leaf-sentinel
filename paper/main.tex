@@ -347,7 +347,7 @@
 % not capitalized unless they are the first or last word of the title.
 % Linebreaks \\ can be used within to get better formatting as desired.
 % Do not put math or special symbols in the title.
-\title{Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices}
+\title{Empirical Evaluation of Federated Edge Learning and Cross-Domain Generalization for Plant Disease Detection}
 %
 %
 % author names and IEEE memberships
@@ -362,93 +362,44 @@
 
 % Manuscript received May 15, 2026; revised May 22, 2026.
 
-% note the % following the last \IEEEmembership and also \thanks - 
-% these prevent an unwanted space from occurring between the last author name
-% and the end of the author line. i.e., if you had this:
-% 
-% \author{....lastname \thanks{...} \thanks{...} }
-%                     ^------------^------------^----Do not want these spaces!
-%
-% a space would be appended to the last name and could cause every name on that
-% line to be shifted left slightly. This is one of those "LaTeX things". For
-% instance, "\textbf{A} \textbf{B}" will typeset as "A B" not "AB". To get
-% "AB" then you have to do: "\textbf{A}\textbf{B}"
-% \thanks is no different in this regard, so shield the last } of each \thanks
-% that ends a line with a % and do not let a space in before the next \thanks.
-% Spaces after \IEEEmembership other than the last one are OK (and needed) as
-% you are supposed to have spaces between the names. For what it is worth,
-% this is a minor point as most people would not even notice if the said evil
-% space somehow managed to creep in.
-
-
-
 % The paper headers
 \markboth{IEEE Internet of Things Journal,~Vol.~X, No.~X, Month~2026}%
-{Jiyon \MakeLowercase{\textit{et al.}}: Federated Learning and Knowledge Distillation for Plant Disease Detection on Edge Devices}
-% The only time the second header will appear is for the odd numbered pages
-% after the title page when using the twoside option.
-% 
-% *** Note that you probably will NOT want to include the author's ***
-% *** name in the headers of peer review papers.                   ***
-% You can use \ifCLASSOPTIONpeerreview for conditional compilation here if
-% you desire.
+{Jiyon \MakeLowercase{\textit{et al.}}: Empirical Evaluation of Federated Edge Learning and Cross-Domain Generalization for Plant Disease Detection}
 
-
-
-
-% If you want to put a publisher's ID mark on the page you can do it like
-% this:
-%\IEEEpubid{0000--0000/00\$00.00~\copyright~2015 IEEE}
-% Remember, if you use this you must call \IEEEpubidadjcol in the second
-% column for its text to clear the IEEEpubid mark.
-
-
-
-% use for special paper notices
-%\IEEEspecialpapernotice{(Invited Paper)}
-
-
-
-
-% make the title area
 \maketitle
 
-% As a general rule, do not put math, special symbols or citations
-% in the abstract or keywords.
 \begin{abstract}
-In the modern world, plant disease detection is an important topic in precision agriculture. However, deploying deep neural networks on edge devices remains challenging because of the large domain differences between laboratory datasets and real-field environments. This study presents a comprehensive experimental evaluation of zero-shot cross-domain plant disease detection using privacy-preserving federated learning (FL). Here, a MobileNetV3-Small student model was trained using the FedAvg and FedProx methods on ten distributed PlantVillage clients, and its generalization ability under real-field domain shifts was evaluated on the PlantDoc dataset. The results show that non-IID federated learning achieves a target macro-F1 of 11.21 $\pm$ 1.51\%, which is only 1.7 percentage points lower than that of centralized training (12.90\%), while maintaining complete data privacy. Statistical analysis (paired Student's $t$-test, $\alpha = 0.05$) shows that adding Knowledge Distillation (KD) from the ViT teacher significantly reduces target generalization ($p < 0.05$ for non-IID), as KD additionally regularizes the model towards the clean features of the source domain. In hardware testing, the model size was reduced to 1.76~MB using INT8 post-training quantization, and a 69~FPS performance was achieved with a 14.47~ms inference latency using XNNPACK CPU acceleration on a Samsung Galaxy A31 device, demonstrating its feasibility for low-power edge execution, although the low cross-domain accuracy underscores that further domain adaptation is necessary for real-world utility. Overall, the results of this study show that while federated learning and model compression are capable of addressing privacy and limited resource issues in agricultural IoT, further research on federated unsupervised domain adaptation is needed in the future to cope with extreme domain shifts.
+Deploying deep learning models for edge-based plant disease detection in agricultural Internet of Things (IoT) networks is severely constrained by privacy requirements, limited hardware resources, and substantial domain shifts between laboratory datasets and unstructured field environments. This study provides a rigorous empirical evaluation of zero-shot cross-domain generalization in federated learning (FL) and knowledge distillation (KD) pipelines. Evaluating a MobileNetV3-Small model trained across ten distributed PlantVillage clients and tested on field-collected PlantDoc imagery reveals that non-IID federated learning achieves a target macro-F1 of 11.21 $\pm$ 1.51\% (17.46 $\pm$ 2.17\% accuracy), matching the cross-domain performance of centralized training (12.90\% F1) while preserving data privacy. Crucially, statistical analysis (paired Student's $t$-test, $\alpha = 0.05$) indicates that incorporating KD from a source-trained Vision Transformer teacher statistically significantly degrades target-domain generalization ($p < 0.05$ for non-IID), as distillation regularizes the student toward source-specific laboratory feature representations. To address this degradation without violating edge privacy, we evaluate a label-free Batch Normalization running statistics adaptation strategy, observing a statistically significant target accuracy recovery of +3.06 percentage points ($p < 0.001$) using only ten local unlabeled target samples. Finally, hardware profiling on a commercial smartphone (Samsung Galaxy A31) confirms that an INT8-quantized 1.76~MB model achieves 14.47~ms latency (69~FPS) under multi-threaded CPU execution. Overall, these empirical findings indicate that while federated learning and quantization effectively satisfy edge privacy and memory constraints in the evaluated setting, knowledge distillation under severe domain shift requires cautious formulation, highlighting lightweight local normalization adaptation as a practical baseline for edge-based agricultural IoT systems.
 \end{abstract}
 
-% Note that keywords are not normally used for peerreview papers.
 \begin{IEEEkeywords}
 Federated learning, knowledge distillation, plant disease detection, edge computing, model compression, model quantization, domain adaptation.
 \end{IEEEkeywords}
 
-
-
-
-
-
-% For peer review papers, you can put extra information on the cover
-% page as needed:
-% \ifCLASSOPTIONpeerreview
-% \begin{center} \bfseries EDICS Category: 3-BBND \end{center}
-% \fi
-%
-% For peerreview papers, this IEEEtran command inserts a page break and
-% creates the second title. It will be ignored for other modes.
 \IEEEpeerreviewmaketitle
 
-
-
 \section{Introduction}
-\IEEEPARstart{P}{lant} disease detection is essential for global food security and precision agriculture. Early and accurate identification of crop diseases enables targeted interventions, reduces pesticide use, and minimizes yield loss~\cite{ref:plantdisease1}. However, deploying state-of-the-art deep learning models in agricultural settings faces three critical challenges. First, regarding privacy and connectivity, farmers may be unwilling to share images with centralized cloud systems due to privacy concerns, and rural areas often lack reliable internet connectivity. Second, recognizing the domain gap, models trained on controlled laboratory datasets (e.g., PlantVillage) suffer significant accuracy degradation on real-world field images (e.g., PlantDoc~\cite{ref:plantdoc}), due to differences in lighting, camera angle, leaf condition, and disease severity. Third, for edge deployment, mid-range agricultural devices (e.g., smartphones, field tablets) have limited memory, compute capabilities, and battery life. Deploying large models on such devices requires aggressive compression mechanisms without disproportionately sacrificing accuracy.
+\IEEEPARstart{P}{lant} disease detection plays a vital role in precision agriculture and sustainable crop management. Delivering real-time diagnostic capabilities to edge-computing nodes in agricultural Internet of Things (IoT) environments requires addressing three interconnected technical challenges. First, data privacy and bandwidth limitations prevent raw image collection on centralized servers, necessitating decentralized training protocols. Second, deep neural networks trained on controlled laboratory specimens (e.g., PlantVillage) experience severe performance degradation when evaluated on field-collected imagery (e.g., PlantDoc~\cite{ref:plantdoc}) due to complex environmental shifts in lighting, background foliage, and occlusion. Third, edge IoT devices (e.g., field tablets and smartphones) operate under strict RAM and compute constraints, requiring aggressive model compression for local execution.
 
-Driven by the need for localized processing in Internet of Things (IoT) ecosystems, federated learning (FL) addresses privacy by keeping data local, while knowledge distillation (KD) enables training compact models. Given the resource constraints of agricultural IoT sensors and mobile nodes, optimizing models for on-device detection without sacrificing robust generalization is essential. However, the cross-domain generalization behavior of this combined pipeline under severe distributional shift---and specifically, whether knowledge distillation helps or hurts target-domain robustness in non-IID federated settings---has not been rigorously characterized in an agricultural IoT context with statistically validated, hardware-confirmed evaluation.
+While federated learning (FL) and model compression techniques such as knowledge distillation (KD) offer promising capabilities for privacy-preserving, compact edge deployment, their joint behavior under severe cross-domain distributional shift has not been systematically evaluated.
 
-This paper presents a rigorous empirical benchmark for privacy-preserving plant disease detection targeting resource-constrained agricultural IoT edge devices, demonstrated on a mid-range commercial smartphone, making the following key contributions:
+Despite growing interest in decentralized agricultural monitoring, a significant research gap remains regarding how federated learning pipelines respond when evaluated zero-shot under extreme domain shifts (e.g., transitioning from lab-captured to field-collected crop imagery). Specifically, it remains unclear whether distilling soft supervision from a high-capacity teacher network preserves or impairs target-domain generalization in heterogeneous (non-IID) federated settings. Furthermore, practical lightweight mitigation strategies that reduce domain shift at the edge node without requiring target label transmission or centralized coordination remain insufficiently characterized.
 
-First, we implement a federated learning pipeline (FedAvg, FedProx) for distributed plant disease training on non-IID data, compared against centralized baselines. Second, we empirically investigate knowledge distillation from a ViT teacher within the FL pipeline, and statistically confirm---via paired $t$-tests ($\alpha=0.05$)---that KD \emph{degrades} target-domain generalization in non-IID configurations; this negative result reveals the fundamental mismatch between source-biased teacher supervision and cross-domain robustness. Third, we establish an end-to-end quantization (INT8) and TensorFlow Lite export mechanism, shrinking the memory footprint from 5.96~MB (FP32) to 1.76~MB (INT8) to suit constrained IoT nodes. Fourth, we provide prototype edge deployment validation on a Samsung Galaxy A31, benchmarking XNNPACK CPU against NNAPI to characterize inference performance on a representative mid-range IoT device. Fifth, our domain gap analysis reveals significant accuracy degradation when evaluating the models in a zero-shot capacity on the target domain---meaning the models are tested on the unseen PlantDoc field data without any prior training or fine-tuning on that dataset. Specifically, accuracy degrades from PlantVillage (source, 93.07 $\pm$ 1.95\% accuracy with FedAvg non-IID) to PlantDoc (target, 17.46 $\pm$ 2.17\% accuracy), a 72.04~pp macro-F1 gap (source: 83.25 $\pm$ 0.39\% vs.\ target: 11.21 $\pm$ 1.51\% F1). Notably, non-IID federated learning achieves target-domain performance comparable to the centralized baseline (17.46 $\pm$ 2.17\% vs.\ 17.46\%) while preserving full data privacy, suggesting that decentralized data diversity does not hinder generalization for IoT systems despite strict privacy constraints. Finally, we demonstrate that label-free, privacy-preserving Batch Normalization statistics adaptation---updating only the running mean and variance of BatchNorm layers using ten locally collected unlabeled target-domain images, without any backpropagation, label sharing, or server communication---yields a statistically significant improvement in target-domain accuracy of +3.06 percentage points (paired $t$-test $p < 0.001$), providing a lightweight and privacy-safe domain adaptation baseline for federated agricultural IoT networks.
+The primary objective of this study is to empirically evaluate zero-shot cross-domain generalization, distillation trade-offs, and practical edge adaptation mechanisms within a privacy-preserving federated learning framework for agricultural IoT. To address these gaps, this study investigates the following core research questions:
+\begin{enumerate}
+    \item \textbf{RQ1 (Cross-Domain FL Robustness):} How does decentralized non-IID federated learning affect zero-shot cross-domain generalization compared to centralized training under severe laboratory-to-field domain shifts?
+    \item \textbf{RQ2 (Impact of Knowledge Distillation):} Does knowledge distillation from a source-trained Vision Transformer teacher improve or degrade target-domain generalization when integrated into a non-IID federated learning pipeline?
+    \item \textbf{RQ3 (Lightweight Edge Mitigation):} Can a label-free Batch Normalization statistics adaptation strategy mitigate cross-domain degradation while satisfying zero-communication edge privacy constraints?
+    \item \textbf{RQ4 (On-Device Execution Feasibility):} What are the memory, latency, and hardware delegate trade-offs when executing compressed INT8 models on commercial mid-range IoT edge devices?
+\end{enumerate}
+
+To answer these research questions, this paper presents a rigorous empirical investigation of cross-domain robustness, distillation trade-offs, and edge execution feasibility for agricultural IoT networks, offering the following primary contributions:
+\begin{enumerate}
+    \item \textbf{Cross-Domain Federated Learning Evaluation (RQ1):} We evaluate zero-shot cross-domain generalization from laboratory (PlantVillage) to field (PlantDoc) environments across centralized and federated (FedAvg, FedProx) protocols. The results show that non-IID federated learning achieves a target macro-F1 of 11.21 $\pm$ 1.51\% (17.46 $\pm$ 2.17\% accuracy), matching centralized performance (17.46\% accuracy) while maintaining strict data privacy.
+    \item \textbf{Empirical Analysis of Distillation Impact (RQ2):} We conduct a statistical evaluation (paired Student's $t$-test, $\alpha = 0.05$) showing that distilling knowledge from a source-trained Vision Transformer teacher statistically significantly degrades target-domain generalization in non-IID federated settings ($p < 0.05$). Within the evaluated hyperparameter settings ($\tau \in \{2, 4, 8\}$, $\alpha \in \{0.3, 0.5\}$), adjusting temperature and distillation weight did not recover this performance drop, suggesting that soft-label regularization is sensitive under the evaluated setting.
+    \item \textbf{Privacy-Preserving Edge Mitigation (RQ3):} We evaluate a stateless, label-free Batch Normalization running statistics adaptation strategy on edge nodes. The results indicate that adapting BatchNorm statistics using ten unlabeled local target samples yields a statistically significant accuracy improvement of +3.06 percentage points ($p < 0.001$) without backpropagation, label transmission, or server communication.
+    \item \textbf{On-Device Profiling and Deployment Feasibility (RQ4):} We benchmark post-training INT8 quantization and TensorFlow Lite execution on a commercial smartphone (Samsung Galaxy A31), showing that a 1.76~MB compressed model achieves 14.47~ms latency (69~FPS) under multi-threaded CPU execution (XNNPACK), which outperforms NNAPI delegate execution on mid-range Mobile SoCs.
+\end{enumerate}
 
 The rest of this paper is organized as follows. Section~\ref{sec:related} surveys related work on FL, KD, and domain adaptation. Section~\ref{sec:method} describes the FL + KD pipeline and system architecture. Section~\ref{sec:experiments} details the experimental setup. Section~\ref{sec:results} presents results and analysis. Section~\ref{sec:deployment} validates edge deployment on real hardware. Section~\ref{sec:discussion} interprets findings and discusses limitations, and Section~\ref{sec:conclusion} concludes.
 
