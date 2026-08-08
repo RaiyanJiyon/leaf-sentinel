@@ -117,7 +117,7 @@ A comprehensive system for privacy-preserving plant disease detection combining 
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/fed-edge-crop.git
+   git clone https://github.com/RaiyanJiyon/fed-edge-crop.git
    cd fed-edge-crop
    ```
 
@@ -371,7 +371,7 @@ fed-edge-crop/
 │   └── figures/                           # Publication figures
 │
 ├── scripts/
-│   ├── setup_data.py                      # Download & verify datasets
+│   ├── create_sample_subset.py            # Create sample subset for testing
 │   ├── regen_figures.py                   # Regenerate result visualizations
 │   └── verify_figure_data.py              # Validate figure data
 │
@@ -589,9 +589,9 @@ pip install -r requirements-export.txt
 ## 👤 Contact & Support
 
 For questions or issues:
-- Open an [issue](https://github.com/your-username/fed-edge-crop/issues) on GitHub
-- Email: your.email@example.com
-- Check [DESIGN.md](DESIGN.md) and [FEATURE.md](FEATURE.md) for architecture details
+- Open an [issue](https://github.com/RaiyanJiyon/fed-edge-crop/issues) on GitHub
+- Email: [EMAIL_ADDRESS]
+- Check [DESIGN.md](docs/DESIGN.md) and [FEATURE.md](docs/FEATURE.md) for architecture details
 
 ---
 
@@ -610,6 +610,6 @@ Key innovations:
 
 ---
 
-**Last Updated:** June 2026  
-**Maintainer:** Your Name  
+**Last Updated:** August 2026  
+**Maintainer:** Raiyan Jiyon  
 **Status:** Active Development
