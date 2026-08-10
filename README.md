@@ -11,19 +11,38 @@ A comprehensive system for privacy-preserving plant disease detection combining 
 
 ---
 
+<a id="quick-links"></a>
 ## 🎯 Quick Links
 
+### Section Navigation
 - [Features](#features)
 - [Architecture](#architecture)
 - [Getting Started](#getting-started)
 - [Usage](#usage)
 - [Results](#results)
 - [Project Structure](#project-structure)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Edge Deployment](#edge-device-deployment)
 - [Citation](#citation)
 - [License](#license)
+- [Contributing](#contributing)
+- [Troubleshooting](#troubleshooting)
+
+### 📖 Full Documentation Suite (`docs/`)
+- 📋 **Project Planning:** [`docs/PLANNING.md`](docs/PLANNING.md)
+- 🎯 **Feature Specification:** [`docs/FEATURE.md`](docs/FEATURE.md)
+- 🏗️ **Architecture & Design:** [`docs/DESIGN.md`](docs/DESIGN.md)
+- 📱 **Edge Deployment Guide:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
+- 🔌 **API & Module Reference:** [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md)
+- 📊 **Empirical Experimental Results:** [`docs/EXPERIMENTAL_RESULTS.md`](docs/EXPERIMENTAL_RESULTS.md)
+- 🤝 **Contribution Guidelines:** [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
+- 🐛 **Troubleshooting & Support:** [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)
+- 📄 **Project License:** [`LICENSE`](LICENSE)
 
 ---
 
+<a id="features"></a>
 ## ✨ Features
 
 ### Federated Learning Pipeline
@@ -56,6 +75,7 @@ A comprehensive system for privacy-preserving plant disease detection combining 
 
 ---
 
+<a id="architecture"></a>
 ## 🏗️ Architecture
 
 ### System Design
@@ -104,6 +124,7 @@ A comprehensive system for privacy-preserving plant disease detection combining 
 
 ---
 
+<a id="getting-started"></a>
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -158,6 +179,7 @@ python -c "from data.dataset_loaders import PlantVillageLoader; \
 
 ---
 
+<a id="usage"></a>
 ## 📊 Usage
 
 ### 1. Basic Federated Training
@@ -254,6 +276,7 @@ python -m evaluation.statistical_analysis \
 
 ---
 
+<a id="results"></a>
 ## 📈 Results
 
 ### Model Performance
@@ -285,14 +308,26 @@ python -m evaluation.statistical_analysis \
 
 ---
 
+<a id="project-structure"></a>
 ## 📁 Project Structure
 
 ```
 fed-edge-crop/
-├── README.md                              # This file
+├── README.md                              # Main overview & quick links
+├── LICENSE                                # MIT License
 ├── config/
 │   ├── config.yaml                        # Master configuration
 │   └── config_loader.py                   # Config validation & loading
+│
+├── docs/                                  # Project Documentation Suite
+│   ├── PLANNING.md                        # Step 1: Project planning
+│   ├── FEATURE.md                         # Step 2: Feature specifications
+│   ├── DESIGN.md                          # Step 3: Architecture design
+│   ├── DEPLOYMENT.md                      # Edge device deployment guide
+│   ├── API_DOCUMENTATION.md               # Complete API reference
+│   ├── EXPERIMENTAL_RESULTS.md            # Empirical performance reports
+│   ├── CONTRIBUTING.md                    # Developer & PR guidelines
+│   └── TROUBLESHOOTING.md                 # System troubleshooting
 │
 ├── data/
 │   ├── dataset_loaders.py                 # PlantVillage, PlantDoc loaders
@@ -376,12 +411,12 @@ fed-edge-crop/
 │   └── verify_figure_data.py              # Validate figure data
 │
 ├── requirements.txt                       # Training dependencies
-├── requirements-export.txt                # TFLite export dependencies
-└── LICENSE                                # MIT License
+└── requirements-export.txt                # TFLite export dependencies
 ```
 
 ---
 
+<a id="configuration"></a>
 ## 🔬 Configuration
 
 ### Master Configuration (config/config.yaml)
@@ -442,6 +477,7 @@ python -m core.federated_training \
 
 ---
 
+<a id="testing"></a>
 ## 🧪 Testing
 
 ### Run Unit Tests
@@ -469,9 +505,10 @@ cat results/multiseed_5seeds/summary_table.csv
 
 ---
 
+<a id="edge-device-deployment"></a>
 ## 📱 Edge Device Deployment
 
-See [README_DEPLOYMENT.md](README_DEPLOYMENT.md) for comprehensive edge deployment guide:
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) or [`README_DEPLOYMENT.md`](README_DEPLOYMENT.md) for comprehensive edge deployment guide:
 - Android device setup (Samsung Galaxy A31, etc.)
 - ADB model transfer
 - On-device benchmarking
@@ -479,6 +516,7 @@ See [README_DEPLOYMENT.md](README_DEPLOYMENT.md) for comprehensive edge deployme
 
 ---
 
+<a id="citation"></a>
 ## 📚 Citation
 
 If you use this codebase in your research, please cite:
@@ -497,15 +535,17 @@ If you use this codebase in your research, please cite:
 
 ---
 
+<a id="license"></a>
 ## 📄 License
 
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** — see [`LICENSE`](LICENSE) file for details.
 
 ---
 
+<a id="contributing"></a>
 ## 🤝 Contributing
 
-Contributions are welcome! Please:
+Contributions are welcome! Please review [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md):
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -529,6 +569,7 @@ flake8 core/ models/ data/ --max-line-length 100
 
 ---
 
+<a id="related-resources"></a>
 ## 🔗 Related Resources
 
 - **PlantVillage Dataset:** https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset
@@ -539,6 +580,7 @@ flake8 core/ models/ data/ --max-line-length 100
 
 ---
 
+<a id="known-limitations"></a>
 ## ⚠️ Known Limitations
 
 1. **Domain Gap:** Significant gap between lab images (PlantVillage) and field images (PlantDoc)
@@ -560,7 +602,10 @@ flake8 core/ models/ data/ --max-line-length 100
 
 ---
 
+<a id="troubleshooting"></a>
 ## 🐛 Troubleshooting
+
+See [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) for full guide.
 
 **Q: CUDA out of memory errors**
 ```bash
@@ -586,15 +631,17 @@ pip install -r requirements-export.txt
 
 ---
 
+<a id="contact-and-support"></a>
 ## 👤 Contact & Support
 
 For questions or issues:
 - Open an [issue](https://github.com/RaiyanJiyon/fed-edge-crop/issues) on GitHub
 - Email: [EMAIL_ADDRESS]
-- Check [DESIGN.md](docs/DESIGN.md) and [FEATURE.md](docs/FEATURE.md) for architecture details
+- Check [`docs/DESIGN.md`](docs/DESIGN.md), [`docs/FEATURE.md`](docs/FEATURE.md), and [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md) for architecture details
 
 ---
 
+<a id="academic-context"></a>
 ## 🎓 Academic Context
 
 This project was developed as part of research on privacy-preserving machine learning for edge devices in agricultural applications. The work combines:
