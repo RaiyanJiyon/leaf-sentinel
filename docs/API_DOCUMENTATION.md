@@ -129,11 +129,11 @@ Simulates edge client training.
 
 #### `KnowledgeDistillationLoss(alpha: float = 0.5, temperature: float = 4.0)`
 Computes composite knowledge distillation loss:
-$$\mathcal{L}_{KD} = (1 - \alpha) \cdot \mathcal{L}_{CE}(y, \hat{y}_s) + \alpha \cdot T^2 \cdot \mathcal{L}_{KL}\left(\sigma\left(\frac{z_s}{T}\right), \sigma\left(\frac{z_t}{T}\right)\right)$$
+$$\mathcal{L}_{KD} = \alpha \cdot \mathcal{L}_{CE}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot \mathcal{L}_{KL}\left(\sigma\left(\frac{z_s}{T}\right), \sigma\left(\frac{z_t}{T}\right)\right)$$
 
 * **Parameters:**
-  * `alpha`: Balance factor between hard cross-entropy and soft KL loss.
-  * `temperature`: Softmax smoothing temperature $T$.
+  * `alpha`: Balance factor for hard cross-entropy loss ($\alpha=0.3$ default in FL trials; $1-\alpha$ weights the KL term).
+  * `temperature`: Softmax smoothing temperature $T$ ($T=4.0$ default).
 
 ---
 

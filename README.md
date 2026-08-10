@@ -279,24 +279,27 @@ python -m evaluation.statistical_analysis \
 <a id="results"></a>
 ## 📈 Results
 
-### Model Performance
+### Primary Model Performance (5-Seed Statistical Results)
 
-| Configuration | Source F1 | Target F1 | Domain Gap |
+| Configuration | Data Partition | KD Enabled | Source Acc (%) | Source F1 (%) | Target Acc (%) | Target F1 (%) | Domain Gap (Acc pp) |
+|---|---|---|---|---|---|---|---|
+| **Centralized (Baseline)** | Single-Node | No | 99.78% | 99.64% | 17.46% | 12.90% | 82.32 pp |
+| **FedAvg** | IID | No | 99.24 ± 0.39% | 98.42 ± 0.52% | 17.75 ± 4.31% | 12.47 ± 3.21% | 81.49 pp |
+| **FedAvg** | Non-IID ($\alpha=0.1$) | No | 93.07 ± 1.95% | 83.25 ± 0.39% | **17.46 ± 2.17%** | **11.21 ± 1.51%** | 75.61 pp |
+| **FedProx** | Non-IID ($\alpha=0.1$) | No | 91.18 ± 0.41% | 82.60 ± 0.57% | 18.02 ± 0.54% | 10.29 ± 0.70% | 73.16 pp |
+| **FedAvg + KD** | IID | Yes | 98.60 ± 0.45% | 97.38 ± 0.43% | 16.43 ± 2.84% | 11.60 ± 2.05% | 82.17 pp |
+| **FedAvg + KD** | Non-IID ($\alpha=0.1$) | Yes | 85.41 ± 0.37% | 74.01 ± 0.27% | 13.32 ± 1.09% | 9.73 ± 1.29% | 72.09 pp |
+| **FedProx + KD** | Non-IID ($\alpha=0.1$) | Yes | 84.01 ± 0.27% | 72.47 ± 0.37% | 13.35 ± 0.51% | 8.99 ± 0.98% | 70.66 pp |
+
+### Edge Deployment Performance (Samsung Galaxy A31)
+
+| Metric | Value | Device | Notes |
 |---|---|---|---|
-| Centralized (baseline) | 99.64% | 12.90% | 86.74 pp |
-| FedAvg (IID) | 99.41% | 14.27% | 85.14 pp |
-| FedAvg (non-IID) | 98.71% | 12.43% | 86.28 pp |
-| FedProx (non-IID) | 98.45% | 11.18% | 87.27 pp |
-
-### Edge Deployment Performance
-
-| Metric | Value | Device |
-|---|---|---|
-| Model size | 1.76 MB | All |
-| Latency (CPU) | 14.5 ms | Galaxy A31 |
-| Throughput | 69 FPS | Galaxy A31 |
-| Memory footprint | ~11 MB | Galaxy A31 |
-| Compression ratio | 3.4× | INT8 vs FP32 |
+| Model Size (INT8 TFLite) | **1.76 MB** | All | 3.4× compression vs FP32 (5.96 MB) |
+| Latency (4-thread CPU) | **14.47 ms** | Galaxy A31 | 4-thread XNNPACK CPU delegate |
+| Throughput | **68.9 FPS** | Galaxy A31 | Real-time camera inference speed |
+| Runtime Memory | **~10.86 MB** | Galaxy A31 | Peak RAM usage during inference |
+| Accuracy Loss (Quantized) | **< 0.2%** | Galaxy A31 | Negligible change on target domain |
 
 ### Key Insights
 
@@ -525,7 +528,7 @@ If you use this codebase in your research, please cite:
 @article{fed-edge-crop2026,
   title={Fed-EdgeCrop: Federated Learning with Knowledge Distillation for 
          Plant Disease Detection on Edge Devices},
-  author={Your Name},
+  author={Md. Raiyan Ur Rahman Jiyon},
   journal={IEEE IoT Journal},
   year={2026},
   volume={X},

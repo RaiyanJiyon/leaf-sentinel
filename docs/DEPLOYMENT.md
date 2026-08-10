@@ -170,14 +170,13 @@ class PlantDiseaseClassifier(context: Context) {
 
 ---
 
-## 6. Real-Device Empirical Performance Summary
+## 6. Real-Device Empirical Performance Summary (Samsung Galaxy A31)
 
-| Device | Hardware / Chipset | Latency (ms) | FPS | Quantization | Memory |
+| Configuration | Delegate / Threads | Latency (ms) | Throughput (FPS) | Data Throughput | Peak Memory |
 |---|---|---|---|---|---|
-| **Samsung Galaxy A31** | MediaTek Helio P65 | **14.5 ms** | 69 FPS | INT8 | 10.9 MB |
-| **Google Pixel 6** | Google Tensor G1 | **6.8 ms** | 147 FPS | INT8 | 11.2 MB |
-| **Samsung Galaxy S21** | Snapdragon 888 | **5.4 ms** | 185 FPS | INT8 | 11.0 MB |
-| **Raspberry Pi 4B** | Broadcom BCM2711 | **38.2 ms** | 26 FPS | INT8 | 12.1 MB |
+| **Production Target (Recommended)** | 4-thread XNNPACK CPU | **14.47 ms** | **68.9 FPS** | 39.68 MB/s | **10.86 MB** |
+| **Low-Power Mode** | 2-thread XNNPACK CPU | **18.12 ms** | **55.2 FPS** | 31.69 MB/s | **11.20 MB** |
+| **Hardware Accelerator** | NNAPI Delegate | **18.89 ms** | **52.9 FPS** | 30.40 MB/s | **12.18 MB** |
 
 ---
 
