@@ -67,7 +67,7 @@ To answer these research questions, this paper presents a rigorous empirical inv
     \item We introduce an edge deployment pipeline named \textbf{LiteCrop-INT8} that compresses deep models to a 1.76~MB footprint and achieves real-time 14.47~ms latency (69~FPS) on commercial smartphone hardware.
 \end{enumerate}
 
-The rest of this paper is organized as follows. Section~\ref{sec:related} surveys related work on FL, KD, and domain adaptation. Section~\ref{sec:method} describes the FL + KD pipeline and system architecture. Section~\ref{sec:experiments} details the experimental setup. Section~\ref{sec:results} presents results and analysis. Section~\ref{sec:deployment} validates edge deployment on real hardware. Section~\ref{sec:discussion} interprets findings and discusses limitations, and Section~\ref{sec:conclusion} concludes.
+The rest of this paper is organized as follows. Section~\ref{sec:related} surveys related work on FL, KD, and domain adaptation. Section~\ref{sec:method} describes the FL + KD pipeline and system architecture. Section~\ref{sec:results} presents the experimental setup, empirical results, and analysis. Section~\ref{sec:deployment} validates edge deployment on real hardware. Section~\ref{sec:discussion} interprets findings and discusses limitations, and Section~\ref{sec:conclusion} concludes.
 
 
 \section{Related Work}
@@ -147,10 +147,13 @@ where $p_s$ and $p_t$ are softened outputs (at temperature $\tau$) from student 
 The trained student model is quantized post-training to INT8, using representative data from PlantVillage training set. The quantized model is exported to TensorFlow Lite (.tflite) format for mobile deployment.
 
 
-\section{Experimental Setup}
+\section{Results}
+\label{sec:results}
+
+\subsection{Experimental Setup}
 \label{sec:experiments}
 
-\subsection{Datasets}
+\subsubsection{Datasets}
 
 PlantVillage (Source): 47,394 images across 36 disease classes captured under controlled laboratory conditions~\cite{ref:plant_village_dataset}. The dataset was obtained from the Kaggle platform~\cite{ref:plantvillage_kaggle} to ensure reproducibility. Images are resized to $224 \times 224$ pixels and normalized using ImageNet statistics (mean $= [0.485, 0.456, 0.406]$, std $= [0.229, 0.224, 0.225]$). Training augmentation includes random horizontal flip and random rotation ($\pm 15^{\circ}$).
 
@@ -160,19 +163,16 @@ Class Mapping: The 28 PlantDoc classes are mapped to the overlapping subset of P
 
 Splits: 80\% training, 10\% validation, 10\% test for PlantVillage. Non-IID distribution is simulated by partitioning crop types across clients such that each client holds approximately 50\% of the global class set, ensuring no two clients share identical class distributions.
 
-\subsection{Baselines}
+\subsubsection{Baselines}
 
 We evaluate our approach against four distinct training configurations: centralized training on the complete PlantVillage dataset (serving as a non-FL baseline), FedAvg with an identically and independently distributed (IID) dataset partition, FedAvg with a non-IID partition reflecting realistic heterogeneous farm distributions, and FedProx configured for non-IID data to mitigate weight drift. Each of these baseline configurations is also separately evaluated with knowledge distillation enabled to isolate its specific impact.
 
-\subsection{Hyperparameters}
+\subsubsection{Hyperparameters}
 
 The global learning rate is fixed at 0.001 with a local batch size of 32 for each client. Across the simulated network of 10 clients, models undergo local training for 5 epochs before synchronization. Depending on the configuration, federated training runs over 15 to 20 communication rounds. For configurations involving knowledge distillation, the distillation weight ($\alpha$) is set to 0.3 with a temperature parameter ($\tau$) of 4.
 
-
-\section{Results}
-\label{sec:results}
-
 \subsection{Source and Target Accuracy}
+
 
 Table~\ref{tab:accuracy_results} summarizes source (PlantVillage) and target (PlantDoc) accuracy across all methods.
 
