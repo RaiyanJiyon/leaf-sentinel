@@ -12,29 +12,16 @@
 
 \hyphenation{op-tical net-works semi-conduc-tor}
 \begin{document}
-%
-% paper title
-% Titles are generally capitalized except for words such as a, an, and, as,
-% at, but, by, for, in, nor, of, on, or, the, to and up, which are usually
-% not capitalized unless they are the first or last word of the title.
-% Linebreaks \\ can be used within to get better formatting as desired.
-% Do not put math or special symbols in the title.
+
 \title{Empirical Evaluation of Federated Edge Learning and Cross-Domain Generalization for Plant Disease Detection}
-%
-%
-% author names and IEEE memberships
-%
 
 \author{Md.~Raiyan~Ur~Rahman~Jiyon,
         Md.~Naimul~Islam,
         Md.~Romzan~Alom,
         and~Muhammad~Aminur~Rahaman%
-\thanks{Md. R. U. R. Jiyon, Md. N. Islam, Md. R. Alom, and M. A. Rahaman are with the Department of Computer Science and Engineering, e-mail: \{raiyan.jiyon, naimul.islam, romzan.alom, aminur.rahaman\}@ieee.org.}% <-this % stops a space
+\thanks{Md. R. U. R. Jiyon, Md. N. Islam, Md. R. Alom, and M. A. Rahaman are with the Department of Computer Science and Engineering, e-mail: \{raiyan.jiyon, naimul.islam, romzan.alom, aminur.rahaman\}@ieee.org.}
 }
 
-% Manuscript received May 15, 2026; revised May 22, 2026.
-
-% The paper headers
 \markboth{IEEE Internet of Things Journal,~Vol.~X, No.~X, Month~2026}%
 {Jiyon \MakeLowercase{\textit{et al.}}: Empirical Evaluation of Federated Edge Learning and Cross-Domain Generalization for Plant Disease Detection}
 
@@ -104,7 +91,7 @@ Quantization provides orthogonal edge optimizations by substituting high-precisi
 
 Transferring models trained on controlled laboratory datasets, such as PlantVillage~\cite{ref:plant_village_dataset}, to naturalistic field sets such as PlantDoc~\cite{ref:plantdoc}, encounters a well-documented domain shift problem in agricultural deep learning~\cite{ref:domain_gap_plants},~\cite{ref:plant_domain_shift}. Existing approaches largely address this through centralized domain adaptation (e.g., Zhao et al.~\cite{ref:plant_domain_shift}), while resolving the domain gap within the constraints of decentralized FL remains an underexplored direction.
 
-Validating models on practical edge hardware is essential for realizing functional agricultural IoT systems~\cite{ref:mobile_dl_agri}. TensorFlow Lite provides a deployment pathway for mobile inference~\cite{ref:edge_tflite_eval}, though hardware-specific behavior---such as the performance difference between Neural Network APIs (NNAPI)~\cite{ref:nnapi_android} and CPU delegates like XNNPACK~\cite{ref:xnnpack_cpu}---often diverges from theoretical latency estimates~\cite{ref:tflite_bench_mobile}. We systematically benchmark our quantized model on a commercial mid-range smartphone to determine the optimal runtime configuration for agricultural edge deployment. Table~\ref{tab:related_work_comparison} summarizes key structural differences between our proposed framework and prior representative literature.
+Validating models on practical edge hardware is essential for realizing functional agricultural IoT systems~\cite{ref:mobile_dl_agri}. TensorFlow Lite provides a deployment pathway for mobile inference~\cite{ref:edge_tflite_eval}, though hardware-specific behavior (such as the performance difference between Neural Network APIs (NNAPI)~\cite{ref:nnapi_android} and CPU delegates like XNNPACK~\cite{ref:xnnpack_cpu}) often diverges from theoretical latency estimates~\cite{ref:tflite_bench_mobile}. We systematically benchmark our quantized model on a commercial mid-range smartphone to determine the optimal runtime configuration for agricultural edge deployment. Table~\ref{tab:related_work_comparison} summarizes key structural differences between our proposed framework and prior representative literature.
 
 \begin{table*}[!t]
 \renewcommand{\arraystretch}{1.4}
@@ -147,7 +134,7 @@ where $n_k$ is the number of samples on client $k$, $n = \sum_k n_k$, and $\math
 
 \subsection{Knowledge Distillation}
 
-The teacher model is a Vision Transformer (ViT-Base, 86M parameters) pre-trained on ImageNet and fine-tuned on PlantVillage. To preserve privacy, the teacher model is deployed locally to the clients to generate soft-label targets on-device, ensuring that raw training data remains private and local. We assume a \textbf{cross-silo federated learning system model}, where client nodes represent local agricultural cooperatives or farm gateway servers equipped with sufficient GPU acceleration (e.g., an NVIDIA T4 GPU, which yields an average local teacher inference time of $\approx$12~ms/image in our benchmark) to support the training phase. This avoids running the computationally intensive teacher model on target edge devices during final deployment, as the teacher is only used to compute local regularization losses during the training phase. After training, the teacher model is discarded, and only the lightweight MobileNetV3-Small student (5.96~MB) is exported for on-device deployment. During federated training, each client performs local distillation:
+The teacher model is a Vision Transformer (ViT-Base, 86M parameters) pre-trained on ImageNet and fine-tuned on PlantVillage. To preserve privacy, the teacher model is deployed locally to the clients to generate soft-label targets on-device, ensuring that raw training data remains private and local. We assume a cross-silo federated learning system model, where client nodes represent local agricultural cooperatives or farm gateway servers equipped with sufficient GPU acceleration (e.g., an NVIDIA T4 GPU, which yields an average local teacher inference time of $\approx$12~ms/image in our benchmark) to support the training phase. This avoids running the computationally intensive teacher model on target edge devices during final deployment, as the teacher is only used to compute local regularization losses during the training phase. After training, the teacher model is discarded, and only the lightweight MobileNetV3-Small student (5.96~MB) is exported for on-device deployment. During federated training, each client performs local distillation:
 
 \begin{equation}
 \mathcal{L}_{\text{KD}} = \alpha \mathcal{L}_{\text{CE}}(y, p_s) + (1 - \alpha) \mathcal{L}_{\text{KL}}(p_t, p_s)
@@ -165,13 +152,13 @@ The trained student model is quantized post-training to INT8, using representati
 
 \subsection{Datasets}
 
-\textbf{PlantVillage (Source):} 47,394 images across 36 disease classes captured under controlled laboratory conditions~\cite{ref:plant_village_dataset}. The dataset was obtained from the Kaggle platform~\cite{ref:plantvillage_kaggle} to ensure reproducibility. Images are resized to $224 \times 224$ pixels and normalized using ImageNet statistics (mean $= [0.485, 0.456, 0.406]$, std $= [0.229, 0.224, 0.225]$). Training augmentation includes random horizontal flip and random rotation ($\pm 15^{\circ}$).
+PlantVillage (Source): 47,394 images across 36 disease classes captured under controlled laboratory conditions~\cite{ref:plant_village_dataset}. The dataset was obtained from the Kaggle platform~\cite{ref:plantvillage_kaggle} to ensure reproducibility. Images are resized to $224 \times 224$ pixels and normalized using ImageNet statistics (mean $= [0.485, 0.456, 0.406]$, std $= [0.229, 0.224, 0.225]$). Training augmentation includes random horizontal flip and random rotation ($\pm 15^{\circ}$).
 
-\textbf{PlantDoc (Target):}~\cite{ref:plantdoc} 2,670 images across 28 disease classes captured in natural field conditions. The dataset was obtained from the Kaggle platform~\cite{ref:plantdoc_kaggle} for reproducibility. The same resizing and normalization pipeline is applied. PlantDoc is used exclusively for zero-shot evaluation; no PlantDoc samples are used during FL training or KD.
+PlantDoc (Target)~\cite{ref:plantdoc}: 2,670 images across 28 disease classes captured in natural field conditions. The dataset was obtained from the Kaggle platform~\cite{ref:plantdoc_kaggle} for reproducibility. The same resizing and normalization pipeline is applied. PlantDoc is used exclusively for zero-shot evaluation; no PlantDoc samples are used during FL training or KD.
 
-\textbf{Class Mapping:} The 28 PlantDoc classes are mapped to the overlapping subset of PlantVillage classes. Eight PlantVillage classes with no PlantDoc counterpart are excluded from target-domain evaluation.
+Class Mapping: The 28 PlantDoc classes are mapped to the overlapping subset of PlantVillage classes. Eight PlantVillage classes with no PlantDoc counterpart are excluded from target-domain evaluation.
 
-\textbf{Splits:} 80\% training, 10\% validation, 10\% test for PlantVillage. Non-IID distribution is simulated by partitioning crop types across clients such that each client holds approximately 50\% of the global class set, ensuring no two clients share identical class distributions.
+Splits: 80\% training, 10\% validation, 10\% test for PlantVillage. Non-IID distribution is simulated by partitioning crop types across clients such that each client holds approximately 50\% of the global class set, ensuring no two clients share identical class distributions.
 
 \subsection{Baselines}
 
@@ -223,7 +210,7 @@ As illustrated in Fig.~\ref{fig:domain_gap}, all models experience a substantial
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/domain_gap.pdf}
-\caption{Domain gap (source vs.\ target macro-F1) per method. Blue bars show source F1 (PlantVillage) and red bars show target F1 (PlantDoc). FedProx non-IID + KD shows the smallest source--target F1 gap, but this is driven by reduced source accuracy rather than improved target generalization. The local-only column represents a target-domain oracle trained directly on PlantDoc, not a valid FL baseline.}
+\caption{Domain gap (source vs.\ target macro-F1) per method. Blue bars show source F1 (PlantVillage) and red bars show target F1 (PlantDoc). FedProx non-IID + KD shows the smallest source-to-target F1 gap, but this is driven by reduced source accuracy rather than improved target generalization. The local-only column represents a target-domain oracle trained directly on PlantDoc, not a valid FL baseline.}
 \label{fig:domain_gap}
 \end{figure}
 
@@ -231,7 +218,7 @@ As illustrated in Fig.~\ref{fig:domain_gap}, all models experience a substantial
 
 \textit{Note on data availability and provenance}: Per-round federated training logs (\texttt{federated\_log.csv}) are retained only for the FedAvg IID (no KD) configuration (six development/reproducibility run directories) and for FedAvg IID~+~KD (one run directory). These logs record the local client training accuracy averaged across clients each round (\texttt{mean\_train\_acc}), which is a different quantity from, and was measured in separate runs from, the held-out PlantVillage test accuracy (``Src Acc'') reported in Table~\ref{tab:accuracy_results}; direct numerical comparison between Fig.~\ref{fig:convergence} and Table~\ref{tab:accuracy_results} is therefore not meaningful. No per-round logs were retained for FedAvg non-IID, FedProx non-IID, or any KD non-IID variant; those configurations are excluded from Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves}.
 
-Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} show the per-round local training accuracy and mean training loss for the two configurations with retained logs. In the IID setting without KD, FedAvg achieves rapid convergence: local training accuracy exceeds 98\% by round 2 and plateaus above 99\% by round 4, consistent with the high final source accuracy ($99.24 \pm 0.39\%$; Table~\ref{tab:accuracy_results}). For FedAvg IID + KD (single run, shown as a dashed line), training accuracy reaches a comparable plateau by round 4, but the distillation objective keeps the mean training loss at substantially higher absolute values throughout---a direct consequence of the KL-divergence penalty between teacher and student soft predictions.
+Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} show the per-round local training accuracy and mean training loss for the two configurations with retained logs. In the IID setting without KD, FedAvg achieves rapid convergence: local training accuracy exceeds 98\% by round 2 and plateaus above 99\% by round 4, consistent with the high final source accuracy ($99.24 \pm 0.39\%$; Table~\ref{tab:accuracy_results}). For FedAvg IID + KD (single run, shown as a dashed line), training accuracy reaches a comparable plateau by round 4, but the distillation objective keeps the mean training loss at substantially higher absolute values throughout, a direct consequence of the KL-divergence penalty between teacher and student soft predictions.
 
 Convergence behavior for the non-IID and FedProx configurations cannot be characterized from retained per-round logs and is therefore not reported here. Final source and target accuracy for all configurations is reported in Table~\ref{tab:accuracy_results}.
 
@@ -381,7 +368,7 @@ Our federated pipeline demonstrates privacy benefits (data never leaves the farm
 
 KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.41 $\pm$ 0.37\% source accuracy (vs.\ 93.07 $\pm$ 1.95\% without KD), and target F1 degrades to 9.73 $\pm$ 1.29\% (vs.\ 11.21 $\pm$ 1.51\% without KD). Although the absolute domain gap is reduced, this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization.
 
-To formally validate this degradation, we conducted paired Student's $t$-tests ($\alpha=0.05$) across the 5-seed target accuracy trials. Comparing \textit{FedAvg non-IID} vs.\ \textit{FedAvg non-IID + KD} yields a statistically significant degradation (paired $t$-test $p = 0.0246$, $t = 3.51$). Under proximal constraints, \textit{FedProx non-IID} similarly outperforms its KD counterpart on target accuracy (paired $t$-test $p < 0.0001$, $t = 56.66$); the exceptionally large $t$-statistic reflects that the per-seed accuracy gap between FedProx non-IID and its KD variant is remarkably stable across all five seeds ($4.94$, $4.57$, $4.51$, $4.78$, $4.55$ pp, $\mathrm{std} = 0.18$ pp). The unusually large paired $t$-statistic arises because the treatment effect is highly consistent across all five paired runs, resulting in very low variance of the paired differences. Although the sample size is limited ($n = 5$), the paired analysis therefore yields a large test statistic. Note that the $t$-tests reported in this text are conducted \textbf{per-seed} across the overall accuracies of the five independent runs ($n=5$). In contrast, the supplementary statistical files (e.g., \texttt{results/statistical\_tests\_target.csv}) report \textbf{per-sample} paired $t$-tests and McNemar's tests evaluating image-level prediction correctness over the 2,670 target-domain evaluation samples ($n=\text{2,670}$), which yields different test statistics. Conversely, the accuracy difference for the IID configuration (\textit{FedAvg IID} vs.\ \textit{FedAvg IID + KD}) was not statistically significant on the target domain (paired $t-test$ $p = 0.5236$, $t = 0.70$), demonstrating that under uniform data distribution, source-trained distillation does not introduce a statistically significant performance gap.
+To formally validate this degradation, we conducted paired Student's $t$-tests ($\alpha=0.05$) across the 5-seed target accuracy trials. Comparing \textit{FedAvg non-IID} vs.\ \textit{FedAvg non-IID + KD} yields a statistically significant degradation (paired $t$-test $p = 0.0246$, $t = 3.51$). Under proximal constraints, \textit{FedProx non-IID} similarly outperforms its KD counterpart on target accuracy (paired $t$-test $p < 0.0001$, $t = 56.66$); the exceptionally large $t$-statistic reflects that the per-seed accuracy gap between FedProx non-IID and its KD variant is remarkably stable across all five seeds ($4.94$, $4.57$, $4.51$, $4.78$, $4.55$ pp, $\mathrm{std} = 0.18$ pp). The unusually large paired $t$-statistic arises because the treatment effect is highly consistent across all five paired runs, resulting in very low variance of the paired differences. Although the sample size is limited ($n = 5$), the paired analysis therefore yields a large test statistic. Note that the $t$-tests reported in this text are conducted per-seed across the overall accuracies of the five independent runs ($n=5$). In contrast, the supplementary statistical files (e.g., \texttt{results/statistical\_tests\_target.csv}) report per-sample paired $t$-tests and McNemar's tests evaluating image-level prediction correctness over the 2,670 target-domain evaluation samples ($n=\text{2,670}$), which yields different test statistics. Conversely, the accuracy difference for the IID configuration (\textit{FedAvg IID} vs.\ \textit{FedAvg IID + KD}) was not statistically significant on the target domain (paired $t-test$ $p = 0.5236$, $t = 0.70$), demonstrating that under uniform data distribution, source-trained distillation does not introduce a statistically significant performance gap.
 
 These significance tests indicate that the ViT teacher, trained exclusively on clean PlantVillage imagery, enforces strong source-domain feature representations during distillation, causing the student to overfit to laboratory conditions rather than learning the domain-robust features needed to generalize to field imagery. When confronted with the distribution shift of PlantDoc (occlusion, variable lighting, diverse disease stages), the KD-constrained student degrades more severely than the purely federated student.
 
@@ -434,9 +421,9 @@ We thank the PlantVillage and PlantDoc dataset creators for providing open-acces
 \appendices
 \section{Dataset Class Distribution and Mapping}
 
-\textbf{PlantVillage} comprises 36 disease classes (38 original dataset folders, minus two excluded for lacking any PlantDoc counterpart: \textit{Orange Haunglongbing (Citrus Greening)} and \textit{Tomato Target Spot}).
+PlantVillage comprises 36 disease classes (38 original dataset folders, minus two excluded for lacking any PlantDoc counterpart: \textit{Orange Haunglongbing (Citrus Greening)} and \textit{Tomato Target Spot}).
 
-\textbf{PlantDoc} comprises 28 classes mapped to the overlapping PlantVillage subset per Table~\ref{tab:class_mapping}. Eight PlantVillage classes have no PlantDoc equivalent and are excluded from all target-domain evaluations: \textit{Apple Black Rot}, \textit{Cherry Powdery Mildew}, \textit{Corn (Maize) Healthy}, \textit{Grape Esca (Black Measles)}, \textit{Grape Leaf Blight (Isariopsis)}, \textit{Peach Bacterial Spot}, \textit{Potato Healthy}, and \textit{Strawberry Leaf Scorch}. Mapping was determined by botanical equivalence between PlantDoc folder names and PlantVillage disease labels; the complete mapping is implemented in \texttt{data/class\_mapping.py} and reproduced in Table~\ref{tab:class_mapping} for reproducibility.
+PlantDoc comprises 28 classes mapped to the overlapping PlantVillage subset per Table~\ref{tab:class_mapping}. Eight PlantVillage classes have no PlantDoc equivalent and are excluded from all target-domain evaluations: \textit{Apple Black Rot}, \textit{Cherry Powdery Mildew}, \textit{Corn (Maize) Healthy}, \textit{Grape Esca (Black Measles)}, \textit{Grape Leaf Blight (Isariopsis)}, \textit{Peach Bacterial Spot}, \textit{Potato Healthy}, and \textit{Strawberry Leaf Scorch}. Mapping was determined by botanical equivalence between PlantDoc folder names and PlantVillage disease labels; the complete mapping is implemented in \texttt{data/class\_mapping.py} and reproduced in Table~\ref{tab:class_mapping} for reproducibility.
 
 PlantDoc exhibits severe class imbalance (e.g., Tomato Late Blight has $>300$ images, while some classes have $<50$).
 
