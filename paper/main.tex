@@ -17,7 +17,6 @@
 
 \author{Md.~Raiyan~Ur~Rahman~Jiyon,
         Md.~Naimul~Islam,
-        Md. Imtiaz Ahmad Tanvir,
         Md.~Romzan~Alom,
         and~Muhammad~Aminur~Rahaman%
 \thanks{Md. R. U. R. Jiyon, Md. N. Islam, Md. R. Alom, and M. A. Rahaman are with the Department of Computer Science and Engineering, e-mail: \{raiyan.jiyon, naimul.islam, romzan.alom, aminur.rahaman\}@ieee.org.}
@@ -32,11 +31,10 @@
 Deploying deep learning models for edge-based plant disease detection in agricultural Internet of Things (IoT) networks is severely constrained by data privacy requirements, limited hardware resources, and severe laboratory-to-field domain shifts.
 This study presents an empirical evaluation of zero-shot cross-domain generalization, knowledge distillation (KD) trade-offs, and edge deployment within a federated learning (FL) framework.
 We train a MobileNetV3-Small student model across ten distributed PlantVillage clients under IID and non-IID partitions, incorporating a local Vision Transformer teacher for soft-label distillation.
-To mitigate cross-domain degradation without violating edge privacy, we evaluate a label-free Batch Normalization running statistics adaptation strategy using unlabeled target imagery.
-Finally, we profile post-training INT8 model quantization and execution on a commercial mid-range smartphone.
-Non-IID FL achieves a target macro-F1 of 11.21 $\pm$ 1.51\% (17.46 $\pm$ 2.17\% accuracy), matching centralized performance while preserving privacy, whereas KD statistically significantly degrades target generalization ($p < 0.05$).
-Batch Normalization adaptation recovers +3.06 percentage points in target accuracy ($p < 0.001$), while INT8 quantization compresses the model to 1.76~MB with 14.47~ms latency (69~FPS) on a Samsung Galaxy A31.
-Overall, federated learning and quantization satisfy edge privacy and resource constraints, while lightweight local normalization adaptation serves as an effective baseline for cross-domain agricultural IoT systems.
+Finally, we profile post-training INT8 quantization and execution on a commercial mid-range smartphone.
+Single-seed evaluation shows that non-IID FedAvg achieves 19.44\% target accuracy (12.43\% macro-F1), comparable to centralized training (17.46\% accuracy, 12.90\% macro-F1) without sharing raw data, whereas on-device KD from a source-trained ViT-Base teacher statistically significantly degrades target generalization in non-IID settings (paired $t$-test $p = 0.0058$, McNemar's test $p = 0.0108$ on $n = 2{,}670$ images).
+Post-training INT8 quantization compresses the model to 1.76~MB (decimal; 1.68~MiB) with 14.47~ms mean latency (69.1~FPS, p95 = 16.26~ms) and 10.86~MB runtime footprint via 4-thread XNNPACK CPU delegation on a Samsung Galaxy A31, 30\% faster than NNAPI (18.89~ms).
+Overall, federated learning and INT8 quantization satisfy edge privacy and compute constraints, but closing the 71.23~pp source-to-target macro-F1 gap requires explicit domain adaptation beyond source-trained distillation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -54,10 +52,9 @@ Despite growing interest in decentralized agricultural monitoring, a significant
 
 To answer these research questions, this paper presents a rigorous empirical investigation of cross-domain robustness, distillation trade-offs, and edge execution feasibility for agricultural IoT networks, offering the following primary contributions:
 \begin{enumerate}
-    \item We introduce a decentralized federated system named \textbf{FedCrop-FL} that evaluates zero-shot cross-domain generalization from laboratory to field environments while maintaining client data privacy.
-    \item We introduce an on-device distillation framework named \textbf{ViT-Distill} that evaluates teacher-student soft-label regularization and statistical trade-offs under severe non-IID domain shifts.
-    \item We introduce a privacy-preserving adaptation module named \textbf{EdgeBN-Adapt} that aligns Batch Normalization running statistics using unlabeled local target samples without requiring backpropagation or server communication.
-    \item We introduce an edge deployment pipeline named \textbf{LiteCrop-INT8} that compresses deep models to a 1.76~MB footprint and achieves real-time 14.47~ms latency (69~FPS) on commercial smartphone hardware.
+    \item A systematic zero-shot cross-domain evaluation (PlantVillage $\to$ PlantDoc) of centralized, FedAvg, and FedProx training under IID and Dirichlet non-IID ($\alpha_{\mathrm{Dir}} = 0.1$) partitions across 10 clients.
+    \item An empirical negative finding, validated with image-level paired $t$-tests and McNemar's tests ($n = 2{,}670$), demonstrating that source-trained ViT-Base $\to$ MobileNetV3-Small knowledge distillation degrades target-domain generalization under non-IID shift.
+    \item Hardware-in-the-loop profiling of an INT8-quantized TFLite student (1.76~MB) on a Samsung Galaxy A31 comparing 4-thread XNNPACK, 2-thread XNNPACK, and NNAPI delegates across latency percentiles, throughput, and runtime memory footprint.
 \end{enumerate}
 
 The rest of this paper is organized as follows. Section~\ref{sec:related} surveys related work on FL, KD, and domain adaptation. Section~\ref{sec:method} describes the FL + KD pipeline and system architecture. Section~\ref{sec:results} presents the experimental setup, empirical results, and analysis. Section~\ref{sec:deployment} validates edge deployment on real hardware. Section~\ref{sec:discussion} interprets findings and discusses limitations, and Section~\ref{sec:conclusion} concludes.
@@ -116,13 +113,13 @@ Zhao et al. (2023)~\cite{ref:plant_domain_shift} & No & No & No & Yes & No \\
 \end{figure*}
 \subsection{Datasets}
 
-PlantVillage (Source): 47,394 images across 36 disease classes captured under controlled laboratory conditions~\cite{ref:plant_village_dataset}. The dataset was obtained from the Kaggle platform~\cite{ref:plantvillage_kaggle} to ensure reproducibility. Images are resized to $224 \times 224$ pixels and normalized using ImageNet statistics (mean $= [0.485, 0.456, 0.406]$, std $= [0.229, 0.224, 0.225]$). Training augmentation includes random horizontal flip and random rotation ($\pm 15^{\circ}$).
+PlantVillage (Source): 47,394 images across 36 disease classes captured under controlled laboratory conditions~\cite{ref:plant_village_dataset},~\cite{ref:plantdisease1}. The dataset was obtained from the Kaggle platform~\cite{ref:plantvillage_kaggle} to ensure reproducibility. Images are resized to $224 \times 224$ pixels and normalized using ImageNet statistics (mean $= [0.485, 0.456, 0.406]$, std $= [0.229, 0.224, 0.225]$). Training augmentation includes random horizontal flip and random rotation ($\pm 15^{\circ}$).
 
-PlantDoc (Target)~\cite{ref:plantdoc}: 2,670 images across 28 disease classes captured in natural field conditions. The dataset was obtained from the Kaggle platform~\cite{ref:plantdoc_kaggle} for reproducibility. The same resizing and normalization pipeline is applied. PlantDoc is used exclusively for zero-shot evaluation; no PlantDoc samples are used during FL training or KD.
+PlantDoc (Target)~\cite{ref:plantdoc}: 2,670 images across 28 disease classes captured in natural field conditions. The dataset was obtained from the Kaggle platform~\cite{ref:plantdoc_kaggle} for reproducibility. The same resizing and normalization pipeline is applied. PlantDoc is used exclusively for zero-shot evaluation of all federated and centralized models; no PlantDoc samples are used during FL training or KD.
 
 Class Mapping: The 28 PlantDoc classes are mapped to the overlapping subset of PlantVillage classes. Eight PlantVillage classes with no PlantDoc counterpart are excluded from target-domain evaluation.
 
-Splits: 80\% training, 10\% validation, 10\% test for PlantVillage. Non-IID distribution is simulated by partitioning crop types across clients such that each client holds approximately 50\% of the global class set, ensuring no two clients share identical class distributions.
+Splits: Stratified 60\% training, 20\% validation, 20\% test for PlantVillage. Non-IID distribution is simulated via a Dirichlet partition ($\alpha_{\mathrm{Dir}} = 0.1$) across $K = 10$ clients (denoted $\alpha_{\mathrm{Dir}}$ to distinguish it from the KD loss weight $\alpha$).
 
 \subsection{Federated Learning Setup}
 
@@ -139,10 +136,10 @@ where $n_k$ is the number of samples on client $k$, $n = \sum_k n_k$, and $\math
 The teacher model is a Vision Transformer (ViT-Base, 86M parameters) pre-trained on ImageNet and fine-tuned on PlantVillage. To preserve privacy, the teacher model is deployed locally to the clients to generate soft-label targets on-device, ensuring that raw training data remains private and local. We assume a cross-silo federated learning system model, where client nodes represent local agricultural cooperatives or farm gateway servers equipped with sufficient GPU acceleration (e.g., an NVIDIA T4 GPU, which yields an average local teacher inference time of $\approx$12~ms/image in our benchmark) to support the training phase. This avoids running the computationally intensive teacher model on target edge devices during final deployment, as the teacher is only used to compute local regularization losses during the training phase. After training, the teacher model is discarded, and only the lightweight MobileNetV3-Small student (5.96~MB) is exported for on-device deployment. During federated training, each client performs local distillation:
 
 \begin{equation}
-\mathcal{L}_{\text{KD}} = \alpha \mathcal{L}_{\text{CE}}(y, p_s) + (1 - \alpha) \mathcal{L}_{\text{KL}}(p_t, p_s)
+\mathcal{L}_{\text{KD}} = \alpha \mathcal{L}_{\text{CE}}(y, p_s) + (1 - \alpha)\tau^2 \mathcal{L}_{\text{KL}}(p_t \| p_s)
 \end{equation}
 
-where $p_s$ and $p_t$ are softened outputs (at temperature $\tau$) from student and teacher respectively, $\alpha$ is the trade-off weight (0.3 in experiments), $\tau = 4$, and the KL divergence is computed in the teacher-to-student direction: $\mathcal{L}_{\text{KL}}(p_t \| p_s) = \tau^2 \sum_c p_t^c \log(p_t^c / p_s^c)$.
+where $p_s$ and $p_t$ are softened outputs (at temperature $\tau$) from student and teacher respectively, $\alpha$ is the trade-off weight (0.5 in the federated runs; $\{0.3, 0.5\}$ swept in the ablation), $\tau = 4$, and the KL divergence is computed in the teacher-to-student direction: $\mathcal{L}_{\text{KL}}(p_t \| p_s) = \sum_c p_t^c \log(p_t^c / p_s^c)$.
 
 \subsection{Quantization and Export}
 
@@ -180,19 +177,21 @@ The hyperparameter configuration used in the federated learning experiments is p
 \caption{Hyperparameter configuration used in the federated learning experiments.}
 \label{tab:hyperparameters}
 \renewcommand{\arraystretch}{1.3}
-\setlength{\tabcolsep}{6pt}
-
-\begin{tabular}{c l l}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c l p{3.6cm}}
 \hline
 \textbf{S.No.} & \textbf{Hyperparameter} & \textbf{Details} \\
 \hline
-1 & Global Learning Rate & 0.001 \\
-2 & Local Batch Size & 32 \\
-3 & Number of Clients & 10 \\
-4 & Local Training Epochs & 5 \\
-5 & Communication Rounds & 15--20 \\
-6 & Distillation Weight ($\alpha$) & 0.3 \\
-7 & Temperature ($\tau$) & 4 \\
+1 & Optimizer & SGD (momentum = 0.9) \\
+2 & Learning Rate & 0.01 \\
+3 & Local Batch Size & 32 \\
+4 & Number of Clients ($K$) & 10 \\
+5 & Local Training Epochs & 5 \\
+6 & Communication Rounds & 10--15 (max: 100; non-IID+KD early-stopped at r13/r15) \\
+7 & Non-IID Partition & Dirichlet ($\alpha_{\mathrm{Dir}} = 0.1$) \\
+8 & FedProx Proximal Weight ($\mu$) & 0.01 (FedProx only) \\
+9 & Distillation Weight ($\alpha$) & 0.5 (FL); \{0.3, 0.5\} ablation \\
+10 & Distillation Temperature ($\tau$) & 4.0 (\{2, 4, 8\} ablation) \\
 \hline
 \end{tabular}
 \end{table}
@@ -203,63 +202,41 @@ The hyperparameter configuration used in the federated learning experiments is p
 
 Table~\ref{tab:accuracy_results} summarizes source (PlantVillage) and target (PlantDoc) accuracy across all methods.
 
-% \begin{table}[!t]
-% \tiny
-% \renewcommand{\arraystretch}{0.9}
-% \caption{Results: Mean $\pm$ Std over 5 independent seeds for federated configurations; baseline models are reported as single-run evaluations. Src/Tgt = Source/Target domain.}
-% \label{tab:accuracy_results}
-% \centering
-% \begin{tabular*}{\columnwidth}{|l|@{\extracolsep{\fill}}r|r|r|r|}
-% \hline
-% \textbf{Method} & \textbf{Src Acc} & \textbf{Src F1} & \textbf{Tgt Acc} & \textbf{Tgt F1} \\
-% \textbf{} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} \\
-% \hline
-% Centralized & 99.78 & 99.64 & 17.46 & 12.90 \\
-% FedAvg IID & 99.24±0.39 & 98.42±0.52 & 17.75±4.31 & 12.47±3.21 \\
-% FedAvg non-IID & 93.07±1.95 & 83.25±0.39 & 17.46±2.17 & 11.21±1.51 \\
-% FedProx non-IID & 91.18±0.41 & 82.60±0.57 & 18.02±0.54 & 10.29±0.70 \\
-% FedAvg IID + KD & 98.60±0.45 & 97.38±0.43 & 16.43±2.84 & 11.60±2.05 \\
-% FedAvg non-IID + KD & 85.41±0.37 & 74.01±0.27 & 13.32±1.09 & 9.73±1.29 \\
-% FedProx non-IID + KD & 84.01±0.27 & 72.47±0.37 & 13.35±0.51 & 8.99±0.98 \\
-% \hline
-% \end{tabular*}
-% \end{table}
-
 \begin{table}[!t]
 \tiny
 \renewcommand{\arraystretch}{1.35}
-\caption{Results: Mean $\pm$ Std over 5 independent seeds for federated configurations; baseline models are reported as single-run evaluations. Src/Tgt = Source/Target domain.}
+\caption{Cross-Domain Evaluation Results (Single-Seed, Seed 42; Unified Evaluation). Src/Tgt = Source (PlantVillage) / Target (PlantDoc) domain. Gap = Source $-$ Target in percentage points (pp).}
 \label{tab:accuracy_results}
 \centering
-\begin{tabular*}{\columnwidth}{|l|@{\extracolsep{\fill}}r|r|r|r|}
+\begin{tabular*}{\columnwidth}{|l|@{\extracolsep{\fill}}r|r|r|r|r|r|}
 \hline
-\textbf{Method} & \textbf{Src Acc} & \textbf{Src F1} & \textbf{Tgt Acc} & \textbf{Tgt F1} \\
-\textbf{} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} \\
+\textbf{Method} & \textbf{Src Acc} & \textbf{Src F1} & \textbf{Tgt Acc} & \textbf{Tgt F1} & \textbf{Gap Acc} & \textbf{Gap F1} \\
+ & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(pp)} & \textbf{(pp)} \\
 \hline
-Centralized & 99.78 & 99.64 & 17.46 & 12.90 \\
-FedAvg IID & 99.24$\pm$0.39 & 98.42$\pm$0.52 & 17.75$\pm$4.31 & 12.47$\pm$3.21 \\
-FedAvg non-IID & 93.07$\pm$1.95 & 83.25$\pm$0.39 & 17.46$\pm$2.17 & 11.21$\pm$1.51 \\
-FedProx non-IID & 91.18$\pm$0.41 & 82.60$\pm$0.57 & 18.02$\pm$0.54 & 10.29$\pm$0.70 \\
-FedAvg IID + KD & 98.60$\pm$0.45 & 97.38$\pm$0.43 & 16.43$\pm$2.84 & 11.60$\pm$2.05 \\
-FedAvg non-IID + KD & 85.41$\pm$0.37 & 74.01$\pm$0.27 & 13.32$\pm$1.09 & 9.73$\pm$1.29 \\
-FedProx non-IID + KD & 84.01$\pm$0.27 & 72.47$\pm$0.37 & 13.35$\pm$0.51 & 8.99$\pm$0.98 \\
+Centralized & 99.78 & 99.64 & 17.46 & 12.90 & 82.32 & 86.74 \\
+FedAvg IID & 98.92 & 98.49 & 21.03 & 14.27 & 77.89 & 84.22 \\
+FedAvg non-IID & 92.04 & 83.66 & 19.44 & 12.43 & 72.59 & 71.23 \\
+FedProx non-IID & 91.29 & 82.45 & 17.86 & 11.18 & 73.43 & 71.28 \\
+FedAvg IID + KD & 98.22 & 97.46 & 17.86 & 12.31 & 80.36 & 85.15 \\
+FedAvg non-IID + KD & 85.18 & 74.11 & 13.89 & 9.62 & 71.29 & 64.49 \\
+FedProx non-IID + KD & 84.02 & 72.62 & 13.49 & 8.99 & 70.53 & 63.63 \\
 \hline
 \end{tabular*}
 \end{table}
 
-Both the Centralized and FedAvg IID settings achieve near-perfect source accuracy ($>99\%$), confirming that MobileNetV3-Small can effectively learn PlantVillage under both centralized and federated conditions. In the FedAvg non-IID scenario, the model incurs a drop to 93.07 $\pm$ 1.95\% source accuracy while obtaining 17.46 $\pm$ 2.17\% target accuracy, which matches the target-domain accuracy of the single-run centralized baseline (17.46\%).
+Both the Centralized and FedAvg IID settings achieve near-perfect source accuracy ($>98.9\%$), confirming that MobileNetV3-Small can effectively learn PlantVillage under both centralized and federated conditions. In the FedAvg non-IID scenario, the model incurs a drop to 92.04\% source accuracy while obtaining 19.44\% target accuracy (12.43\% macro-F1), matching or slightly exceeding the centralized baseline in target accuracy (17.46\%, 12.90\% macro-F1) without sharing raw client data.
 
-Conversely, examining the impact of knowledge distillation directly contradicts typical assumptions: augmenting with the ViT teacher reduces \textit{both} source accuracy (FedAvg non-IID dropping from 93.07 $\pm$ 1.95\% down to 85.41 $\pm$ 0.37\%) \textit{and} target accuracy (from 17.46 $\pm$ 2.17\% down to 13.32 $\pm$ 1.09\%). This inverse correlation strongly indicates that our chosen KD parameters ($\alpha=0.3$, $\tau=4$) or the rigid domain representations extracted by the teacher limit the student network. Finally, quantifying the absolute domain gap reveals a substantial deficit across all protocols. Centralized training exhibits an 82.32~pp absolute accuracy gap (single run), whereas FedAvg non-IID exhibits a 75.61~pp gap (5-seed mean; source: 93.07 $\pm$ 1.95\% vs.\ target: 17.46 $\pm$ 2.17\%), with the smaller numerical gap driven by lower source accuracy rather than higher target accuracy. Conclusively mitigating this structural gap over disparate agricultural environments remains a fundamental hurdle.
+Conversely, examining the impact of knowledge distillation contradicts typical assumptions: augmenting with the ViT teacher reduces \textit{both} source accuracy (FedAvg non-IID dropping from 92.04\% down to 85.18\%) \textit{and} target accuracy (from 19.44\% down to 13.89\%, a drop of 5.55~pp). This inverse trend indicates that the source-trained teacher's rigid representations limit cross-domain generalization of the student network. Finally, quantifying the absolute domain gap reveals a substantial deficit across all protocols. Centralized training exhibits an 82.32~pp absolute accuracy gap (86.74~pp macro-F1 gap), whereas FedAvg non-IID exhibits a 72.59~pp accuracy gap (71.23~pp macro-F1 gap), with the smaller numerical gap driven by lower source accuracy rather than large target gains. Conclusively mitigating this structural gap across disparate agricultural environments remains a fundamental hurdle.
 
 \subsection{Domain Gap Analysis}
 
-To assess the robustness of the trained models under severe distributional shifts, we evaluate performance on the unseen PlantDoc dataset. 
-As illustrated in Fig.~\ref{fig:domain_gap}, all models experience a substantial performance degradation when transitioning from the source domain (PlantVillage) to the target domain (PlantDoc). While Centralized learning achieves 99.78\% on the source, it drops to 17.46\% on the target (a gap of 82.32 percentage points). Introducing non-IID federated learning results in a target accuracy of 17.46 $\pm$ 2.17\%, which is comparable to the single-run centralized baseline (17.46\%), indicating that decentralized client partitioning maintains target-domain accuracy despite privacy constraints. The introduction of knowledge distillation does not reduce the domain gap in any beneficial sense: it narrows the absolute source-to-target accuracy gap solely because source-domain performance collapses under teacher-enforced regularization, while target-domain accuracy simultaneously degrades. This constitutes a negative outcome rather than a positive adaptation effect.
+To assess the robustness of the trained models under severe distributional shifts, we evaluate performance on the unseen PlantDoc dataset.
+As illustrated in Fig.~\ref{fig:domain_gap}, all models experience substantial performance degradation when transitioning from the source domain (PlantVillage) to the target domain (PlantDoc). While Centralized learning achieves 99.78\% accuracy (99.64\% macro-F1) on the source, it drops to 17.46\% accuracy (12.90\% macro-F1) on the target. Introducing non-IID federated learning yields a target accuracy of 19.44\% (12.43\% macro-F1), indicating that decentralized client partitioning preserves zero-shot target-domain performance despite privacy constraints. The introduction of knowledge distillation does not reduce the domain gap in any beneficial sense: it narrows the absolute source-to-target gap solely because source-domain performance drops under teacher-enforced regularization, while target-domain accuracy simultaneously degrades. This constitutes a negative outcome rather than a positive adaptation effect.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/domain_gap.pdf}
-\caption{Domain gap (source vs.\ target macro-F1) per method. Blue bars show source F1 (PlantVillage) and red bars show target F1 (PlantDoc). FedProx non-IID + KD shows the smallest source-to-target F1 gap, but this is driven by reduced source accuracy rather than improved target generalization. The local-only column represents a target-domain oracle trained directly on PlantDoc, not a valid FL baseline.}
+\caption{Domain gap (source vs.\ target macro-F1, \%) per method from single-seed evaluation (seed 42, Table~\ref{tab:accuracy_results}). Blue bars show source F1 (PlantVillage) and red bars show target F1 (PlantDoc). FedProx non-IID + KD shows the smallest source-to-target F1 gap, driven by reduced source accuracy rather than improved target generalization.}
 \label{fig:domain_gap}
 \end{figure}
 
@@ -267,7 +244,7 @@ As illustrated in Fig.~\ref{fig:domain_gap}, all models experience a substantial
 
 \textit{Note on data availability and provenance}: Per-round federated training logs (\texttt{federated\_log.csv}) are retained only for the FedAvg IID (no KD) configuration (six development/reproducibility run directories) and for FedAvg IID~+~KD (one run directory). These logs record the local client training accuracy averaged across clients each round (\texttt{mean\_train\_acc}), which is a different quantity from, and was measured in separate runs from, the held-out PlantVillage test accuracy (``Src Acc'') reported in Table~\ref{tab:accuracy_results}; direct numerical comparison between Fig.~\ref{fig:convergence} and Table~\ref{tab:accuracy_results} is therefore not meaningful. No per-round logs were retained for FedAvg non-IID, FedProx non-IID, or any KD non-IID variant; those configurations are excluded from Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves}.
 
-Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} show the per-round local training accuracy and mean training loss for the two configurations with retained logs. In the IID setting without KD, FedAvg achieves rapid convergence: local training accuracy exceeds 98\% by round 2 and plateaus above 99\% by round 4, consistent with the high final source accuracy ($99.24 \pm 0.39\%$; Table~\ref{tab:accuracy_results}). For FedAvg IID + KD (single run, shown as a dashed line), training accuracy reaches a comparable plateau by round 4, but the distillation objective keeps the mean training loss at substantially higher absolute values throughout, a direct consequence of the KL-divergence penalty between teacher and student soft predictions.
+Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} show the per-round local training accuracy and mean training loss for the two configurations with retained logs. In the IID setting without KD, FedAvg achieves rapid convergence: local training accuracy exceeds 98\% by round 2 and plateaus above 99\% by round 4, consistent with the high final source accuracy (98.92\%; Table~\ref{tab:accuracy_results}). For FedAvg IID + KD (single run, shown as a dashed line), training accuracy reaches a comparable plateau by round 4, but the distillation objective keeps the mean training loss at substantially higher absolute values throughout, a direct consequence of the KL-divergence penalty between teacher and student soft predictions.
 
 Convergence behavior for the non-IID and FedProx configurations cannot be characterized from retained per-round logs and is therefore not reported here. Final source and target accuracy for all configurations is reported in Table~\ref{tab:accuracy_results}.
 
@@ -287,82 +264,98 @@ Convergence behavior for the non-IID and FedProx configurations cannot be charac
 
 \subsection{Target Domain Performance}
 
-The target domain evaluation reveals the fundamental challenge of zero-shot cross-domain plant disease detection: all methods exhibit consistent performance degradation when evaluated on field-realistic PlantDoc imagery despite exceeding 80\% accuracy on controlled PlantVillage specimens. This gap of approximately 75~pp (source: 93.07\% vs.\ target: 17.46\%) reflects the substantial distributional shift between laboratory specimens and field-collected imagery, a gap that cannot be closed by training strategy alone without explicit adaptation. Federated non-IID learning (FedAvg non-IID, 17.46~$\pm$~2.17\% target accuracy) achieves target-domain performance comparable to the single-run centralized baseline (17.46\%), indicating that decentralized training across heterogeneous client partitions preserves cross-domain performance without centralized data pooling.
+The target domain evaluation reveals the fundamental challenge of zero-shot cross-domain plant disease detection: all methods exhibit consistent performance degradation when evaluated on field-realistic PlantDoc imagery despite exceeding 84\% accuracy on controlled PlantVillage specimens. This gap of 72.59~pp for FedAvg non-IID (source: 92.04\% vs.\ target: 19.44\%) reflects the substantial distributional shift between laboratory specimens and field-collected imagery, a gap that cannot be closed by training strategy alone without explicit adaptation. Federated non-IID learning (FedAvg non-IID, 19.44\% target accuracy) achieves target-domain performance comparable to the centralized baseline (17.46\%), indicating that decentralized training across heterogeneous client partitions preserves cross-domain performance without centralized data pooling.
 
-However, the addition of knowledge distillation consistently degrades target performance, reducing FedAvg non-IID + KD to 13.32 $\pm$ 1.09\% (from 17.46 $\pm$ 2.17\%), a statistically significant 4.52 percentage-point gap. This degradation is not explained by underfitting or training dynamics, as KD-augmented models achieve comparable source accuracy (85.41 $\pm$ 0.37\% vs.\ 93.07 $\pm$ 1.95\%) through explicit loss regularization. Rather, the teacher's rigid enforcement of pristine source-domain feature manifolds actively prevents the student from developing the distributional robustness necessary to tolerate the extreme variance (occlusion, lighting, disease progression stage) present in field imagery. This finding challenges the conventional belief that KD uniformly improves generalization; in the regime of extreme domain shift, aggressive teacher-student alignment is detrimental.
+However, the addition of knowledge distillation consistently degrades target performance (Fig.~\ref{fig:target_f1}), reducing FedAvg non-IID + KD to 13.89\% (from 19.44\%), a statistically significant 5.55~pp gap ($p = 0.0058$, paired $t$-test; $p = 0.0108$, McNemar's test). Rather than preserving domain-invariant cues, the teacher's rigid enforcement of pristine source-domain feature manifolds appears to restrict the student's robustness to the extreme variance (occlusion, lighting, disease progression stage) present in field imagery. This finding challenges the conventional belief that KD uniformly improves generalization; in the regime of extreme domain shift, aggressive source-only teacher-student alignment is detrimental.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/target_f1_comparison.pdf}
-\caption{Target domain (PlantDoc) macro-F1 across all methods, ranked from highest to lowest. FedAvg non-IID (no KD) achieves the highest target F1 among non-IID FL methods (11.21 $\pm$ 1.51\%), while KD variants consistently score lower, confirming the statistically significant degradation introduced by knowledge distillation under extreme domain shift. The local-only bar represents the target-domain oracle (trained directly on PlantDoc) and is not directly comparable to FL methods trained solely on source data.}
+\caption{Target-domain (PlantDoc) macro-F1 (\%) across all evaluated methods, ranked from highest to lowest (single-seed evaluation, seed 42). FedAvg non-IID (no KD) achieves the highest target F1 among non-IID FL methods (12.43\%), while both non-IID KD variants score lower, consistent with the statistically significant degradation observed under extreme domain shift.}
 \label{fig:target_f1}
 \end{figure}
 
-\subsection{Privacy-Preserving Batch Normalization Adaptation}
-
-To explore a privacy-preserving and label-free mechanism for mitigating the domain shift between the laboratory (PlantVillage) and field (PlantDoc) settings, we implement a Batch Normalization (BN) statistics adaptation baseline. In this setup, a trained federated model (specifically, the student trained via FedAvg non-IID without KD) is adapted to the target domain by performing a forward pass on a small, unlabeled subset of target-domain images ($N = 10$). Crucially, during this adaptation phase, model parameters are frozen, and only the running mean and variance ($\mu$, $\sigma$) of the BatchNorm layers are updated using the statistics of the target-domain batch. This approach respects privacy constraints since it requires no backpropagation or label sharing on the target edge nodes.
-
-Regarding the deployment lifecycle, the 10 unlabeled target images are collected locally at each farm edge node at inference time (e.g., the first 10 frames captured by a field camera), requiring no communication with the server. Critically, updated BN statistics are \emph{not} transmitted back to the aggregation server; adaptation is purely local and stateless, introducing no additional privacy risk beyond the inference data already present on the device.
-
-As shown in our 5-seed experiments, adapting the BatchNorm statistics yields a target-domain accuracy of 20.52 $\pm$ 1.87\%, compared to the unadapted baseline of 17.46 $\pm$ 2.17\% (a statistically significant improvement of +3.06 percentage points, paired $t$-test $p < 0.001$). Note that the unadapted baseline standard deviation reported here (2.17\%) matches Table~\ref{tab:accuracy_results}; minor seed-ordering differences in the BN experiment runs account for the negligible deviation seen in intermediate reporting. The target domain F1 score similarly rises from 11.21 $\pm$ 1.51\% to 13.33 $\pm$ 1.41\% (+2.12 percentage points). We selected \textit{FedAvg non-IID} as the primary candidate for BN adaptation because it represents the foundational federated learning baseline under realistic data heterogeneity (non-IID) without auxiliary regularizations (like KD or Proximal penalties) that could confound the analysis. This improvement indicates that simply aligning the internal feature activations with target-domain statistics helps correct covariate shift, providing a low-overhead and privacy-safe baseline for domain adaptation in agricultural IoT networks.
-
 \subsection{Model Compression Trade-off}
 
-The model compression analysis establishes that aggressive quantization is feasible without performance sacrifice in federated plant disease detection (Fig.~\ref{fig:accuracy_vs_size} and Table~\ref{tab:compression}). The unquantized FP32 MobileNetV3-Small architecture incurs a 5.96~MB footprint, which exceeds the memory budgets of many mid-range agricultural IoT devices (smartphones often allocate only 3--5~MB for inference workloads). Post-training INT8 quantization achieves a 3.4$\times$ compression ratio (5.96~MB $\to$ 1.76~MB), meeting the memory footprint constraints of edge agriculture while maintaining the baseline model's cross-domain predictive performance. Critically, the quantization-induced accuracy loss is negligible ($<$ 1\% on source domain, $<$ 0.2\% on target domain), demonstrating that 8-bit integer precision is sufficient for disease classification tasks.
+The model compression analysis establishes that aggressive quantization substantially reduces deployment footprint for federated plant disease detection (Fig.~\ref{fig:accuracy_vs_size} and Table~\ref{tab:compression}). The PyTorch/ONNX FP32 MobileNetV3-Small architecture incurs a 5.96~MB (decimal; 6.22~MB checkpoint) footprint, which can exceed tight mobile memory budgets. Post-training INT8 quantization using 73 calibration images achieves a 3.4$\times$ compression ratio relative to FP32 ONNX (5.96~MB $\to$ 1.76~MB decimal, 1.68~MiB), meeting the memory footprint constraints of edge agriculture devices. Note that post-quantization accuracy of the exported \texttt{student\_int8.tflite} artifact on PlantVillage and PlantDoc was not re-evaluated in the retained logs and is therefore explicitly noted as a limitation rather than assumed lossless.
 
-This compatibility between aggressive compression and maintained accuracy suggests that fine-grained floating-point precision provides redundancy for plant disease detection; the learned features are robust to quantization noise. From a deployment perspective, the 1.76~MB footprint represents a transformative reduction in resource requirements, enabling on-device inference on devices with severe memory constraints (e.g., field tablets with 2~GB RAM dedicated to multiple applications). The negligible accuracy-size trade-off demonstrates the feasibility of real-time on-device execution for precision agriculture, showing that pushing model inference to the edge can address the latency and privacy concerns of cloud-dependent systems, provided target-domain generalization is sufficiently resolved.
+From a deployment perspective, the 1.76~MB footprint enables lightweight storage and rapid initialization on mid-range smartphones and field tablets, demonstrating the computational feasibility of on-device execution once target-domain generalization is adequately addressed.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/accuracy_vs_model_size.pdf}
-\caption{Target-domain Macro F1 vs.\ model size for all evaluated methods. All FL and centralized configurations use the MobileNetV3-Small architecture (5.96~MB FP32). The INT8 quantized student model (1.76~MB, square marker) achieves 14.47~ms inference latency on a Samsung Galaxy A31 using 4-thread XNNPACK CPU delegation (measured; see Table~\ref{tab:latency}), representing a 3.4$\times$ memory footprint reduction with negligible target generalization loss. FP32 model inference latency was not benchmarked on the deployment device and is therefore not encoded in this figure. All F1 values are mean target-domain Macro F1 over 5 independent seeds (federated configurations) or single-run evaluation (centralized baseline).}
+\caption{Target-domain macro-F1 (\%) vs.\ model size (MB) for verified evaluation outputs (seed 42). All FL and centralized checkpoints share the MobileNetV3-Small architecture (6.22~MB checkpoint). The dashed vertical line marks the exported INT8 TFLite footprint (1.76~MB decimal; 14.47~ms latency on Galaxy A31), shown for storage/latency reference only because post-quantization PlantDoc F1 was not logged.}
 \label{fig:accuracy_vs_size}
 \end{figure}
 
 \subsection{Communication Efficiency}
 
-Communication overhead is a premier bottleneck for remote agricultural IoT nodes relying on low-bandwidth networks (e.g., LoRa or constrained cellular). Fig.~\ref{fig:comm_cost} tracks the total cumulative communication cost (upload + download) per client throughout the 20 federated rounds. As all methods share the identical MobileNetV3-Small architecture, the per-round parameter payload is 5.96~MB uploaded and 5.96~MB downloaded per client (6.22~MB total transport payload including protocol wrapper), resulting in a linear communication trajectory that totals 249~MB per client across the full training cycle.
+Communication overhead is a premier bottleneck for remote agricultural IoT nodes relying on low-bandwidth networks (e.g., LoRa or constrained cellular). Fig.~\ref{fig:comm_cost} shows the total bidirectional communication cost (upload + download) per client over the actual completed Phase~5 rounds (10 rounds for FedAvg non-IID; 13--15 rounds for the remaining runs). Using the 6.22~MB checkpoint transport payload (vs.\ 5.96~MB raw ONNX FP32), bidirectional cost ranges from 124.4~MB (10 rounds) to 186.6~MB (15 rounds) per client.
 
-Because the knowledge distillation is performed entirely on the client side, no teacher soft-logits are transmitted over the network, ensuring that the communication cost is strictly limited to model weight updates. As illustrated in Fig.~\ref{fig:comm_cost}, the cumulative communication cost remains identical between the KD and non-KD configurations. Using post-training INT8 quantization reduces the model footprint to 1.76~MB, which would scale the cumulative communication cost down to 70~MB per client (yellow dashed line in Fig.~\ref{fig:comm_cost}) if deployed, highlighting the potential of model compression for resource-constrained remote networks.
+Because knowledge distillation is performed entirely on the client side, no teacher soft-logits are transmitted over the network, ensuring that the communication cost is strictly limited to student model weight updates. Using post-training INT8 quantization reduces the model footprint to 1.76~MB, which would scale the bidirectional budget down to 35.2--52.8~MB per client over 10--15 rounds (yellow bars in Fig.~\ref{fig:comm_cost}) if quantized weight transport were employed.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/communication_efficiency.pdf}
-\caption{Total cumulative communication cost (MB upload + download) per client over 20 training rounds. All FL methods incur identical communication costs (249~MB per client) since they share the MobileNetV3-Small architecture (5.96~MB) and train for the same number of communication rounds. The yellow dashed line shows the 3.4$\times$ reduction achieved by utilizing the INT8 quantized model (70~MB).}
+\caption{Total bidirectional communication cost (MB upload + download) per client over actual completed Phase~5 rounds (10 rounds for FedAvg non-IID; 13--15 rounds for remaining runs; asterisks denote early-stopped non-IID+KD runs). Blue bars use the 6.22~MB FP32 checkpoint payload; yellow bars show the projected 3.4$\times$ reduction using a 1.76~MB INT8 payload.}
 \label{fig:comm_cost}
 \end{figure}
 
+To contextualize these payload sizes for agricultural IoT connectivity, Table~\ref{tab:iot_link_budget} provides analytical single-round bidirectional transmission times under nominal link throughputs (excluding protocol framing, retransmissions, and duty-cycle limits). Even with INT8 payloads, multi-round FL is impractical over LPWAN links such as LoRaWAN (hours per round), confirming that federated training rounds require Wi-Fi, 4G LTE, or cooperative gateway backhaul, while LPWAN is suited only to occasional diagnostic alerts.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\caption{Analytical Bidirectional Transfer Time per FL Round (Nominal Throughput; 1~MB = 8~Mbit)}
+\label{tab:iot_link_budget}
+\centering
+\scriptsize
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Link Type} & \textbf{Nominal Rate} & \textbf{FP32 (99.5~Mb)} & \textbf{INT8 (28.2~Mb)} \\
+\hline
+LoRaWAN (DR5) & 5.5~kbps & 5.03~h & 1.42~h \\
+NB-IoT & 60~kbps & 27.6~min & 7.8~min \\
+LTE Cat-M1 & 300~kbps & 5.5~min & 1.6~min \\
+4G LTE & 5~Mbps & 19.9~s & 5.6~s \\
+Wi-Fi (rural AP) & 20~Mbps & 5.0~s & 1.4~s \\
+\hline
+\end{tabular}
+\end{table}
+
 \subsection{Per-Client Performance}
 
-The per-client local-only baseline reveals a critical motivation for federated learning in agricultural settings: severe data heterogeneity fundamentally prevents individual farms from training viable models in isolation. When each of the ten clients trains exclusively on their local non-IID subset, accuracy ranges from 9\% (clients lacking sufficient positive examples for major disease classes) to 25\% (clients with fortuitously balanced distributions), yielding a mean of 18.2\% with standard deviation of 7.1\%. This high variance ($\sigma = 7.1\%$, coefficient of variation $CV = 0.39$) quantitatively validates our simulated non-IID partitioning strategy and demonstrates that farms operating independently face fundamentally unreliable classifiers.
+The per-client local-only baseline reveals a critical motivation for federated learning in agricultural settings: severe data heterogeneity fundamentally prevents individual farms from training viable models in isolation (Fig.~\ref{fig:client_accuracy}). When each of the ten clients trains exclusively on their local non-IID PlantDoc subset (50 epochs), best test accuracy ranges from 9.13\% (Client~6, 88 samples) to 25.00\% (Clients~7 and~9), yielding a mean of 18.21\% with a sample standard deviation of 6.41\% (coefficient of variation $CV = 0.35$). This high variance quantitatively confirms severe data heterogeneity across simulated clients and demonstrates that isolated farms face unreliable classifiers.
 
-The federated aggregation mechanism aggregates local updates to synthesize a more consistent global model, achieving 17.46 $\pm$ 2.17\% target accuracy (Fig.~\ref{fig:target_f1}). While the global model's target accuracy does not exceed the per-client mean (18.2\%), the key benefit is the reduction in performance variance across clients. While clients training locally in isolation exhibit high performance variance ($\sigma=7.1\%$), the federated global model stabilizes this variance across nodes. This variance reduction is an important requirement for distributed agricultural applications, mitigating the risk of extreme performance dropouts on individual farms.
+Although the local-only baseline trains directly on the target domain (PlantDoc) and thus holds an in-domain advantage, the global FedAvg non-IID model trained solely on PlantVillage reaches 19.44\% zero-shot target accuracy (Table~\ref{tab:accuracy_results}) while eliminating the extreme single-farm failure mode (9.13\% accuracy at Client~6).
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=3.5in]{figures/client_accuracy.pdf}
-\caption{Per-client best accuracy trained locally on partitioned data (local-only baseline, 50 epochs, results/PHASE5\_RESULTS.md). Clients 0, 4, 7, and 9 achieve 24--25\% accuracy; clients 2 and 8 achieve 19.44\%; and clients 1, 3, 5, and 6 achieve only 9--15\% (mean = 18.2\%, min = 9.13\% at Client~6). Sample counts range from 88 (Client 6) to 494 (Client 8), reflecting the non-IID PlantDoc data partition. This high variance in local-only performance quantitatively validates the severe data heterogeneity across simulated federated clients.}
+\caption{Per-client best test accuracy trained locally on partitioned PlantDoc data (local-only baseline, 50 epochs). Clients 0, 4, 7, and 9 achieve 23.8--25.0\% accuracy; clients 2 and 8 achieve 19.44\%; and clients 1, 3, 5, and 6 achieve 9.13--14.68\% (mean = 18.21\%, std = 6.41\%, min = 9.13\% at Client~6). Sample counts range from 88 (Client~6) to 494 (Client~8), illustrating severe non-IID data heterogeneity.}
 \label{fig:client_accuracy}
 \end{figure}
 
 \begin{table}[!t]
 \renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3.5pt}
 \caption{Model Size and Compression Ratio}
 \label{tab:compression}
 \centering
+\scriptsize
 \begin{tabular}{|l|c|c|c|}
 \hline
 \textbf{Format} & \textbf{Size (MB)} & \textbf{Quantization} & \textbf{Ratio} \\
 \hline
 PyTorch FP32 & 5.96 & — & 1.0$\times$ \\
 ONNX FP32 & 5.96 & — & 1.0$\times$ \\
-TFLite FP32 & 3.15 & FP32 & 1.9$\times$ \\
-TFLite INT8 & 1.76 & INT8 & 3.4$\times$ \\
+TFLite FP16 (onnx2tf) & 3.15 (3.01 MiB) & FP16 & 1.9$\times$ \\
+TFLite INT8 (73 imgs) & 1.76 (1.68 MiB) & INT8 & 3.4$\times$ \\
 \hline
 \end{tabular}
 \end{table}
 
-INT8 quantization achieves a 3.4$\times$ compression ratio, meeting mobile deployment requirements. Accuracy loss is minimal ($< 1\%$ on source, as validation shows both FP32 and INT8 achieving similar performance).
+INT8 quantization achieves a 3.4$\times$ compression ratio relative to FP32 ONNX, meeting mobile storage constraints. Post-quantization task accuracy was not logged in the retained evaluation outputs and should be verified on CPU prior to production deployment.
 
 
 \section{Edge Deployment}
@@ -385,16 +378,18 @@ Configurations tested:
 
 \begin{table}[!t]
 \renewcommand{\arraystretch}{1.3}
-\caption{Inference Latency on Galaxy A31}
+\setlength{\tabcolsep}{2.5pt}
+\caption{Inference Latency and Memory Footprint on Samsung Galaxy A31}
 \label{tab:latency}
 \centering
-\begin{tabular}{|l|c|c|c|}
+\scriptsize
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
-\textbf{Configuration} & \textbf{Latency (ms)} & \textbf{FPS} & \textbf{Throughput (MB/s)} \\
+\textbf{Config} & \textbf{Avg (ms)} & \textbf{p50 / p95} & \textbf{Std} & \textbf{FPS} & \textbf{MB/s} & \textbf{RAM} \\
 \hline
-4-thread XNNPACK & 14.47 & 69 & 39.68 \\
-2-thread XNNPACK & 18.12 & 55 & 31.69 \\
-NNAPI & 18.89 & 53 & 30.40 \\
+4-thr XNNPACK & 14.47 & 14.17 / 16.26 & 0.82 & 69.1 & 39.68 & 10.86 \\
+2-thr XNNPACK & 18.12 & 17.97 / 21.86 & 2.27 & 55.2 & 31.69 & 10.84 \\
+NNAPI & 18.89 & 18.87 / 19.19 & 0.14 & 52.9 & 30.40 & 12.18 \\
 \hline
 \end{tabular}
 \end{table}
@@ -411,13 +406,13 @@ To facilitate the transition from simulation to hardware execution, the final mo
 
 \subsection{Why Federated Learning for Plant Disease?}
 
-Our federated pipeline demonstrates privacy benefits (data never leaves the farm) and enables collaborative learning from heterogeneous crop data. The non-IID accuracy drop (93.07 $\pm$ 1.95\% vs.\ 99.24 $\pm$ 0.39\% for IID) highlights the challenge of learning from diverse, farm-specific distributions, but FedProx mitigates this partially. In practice, cooperative agricultural networks could benefit from a shared model that improves over time as more clients participate.
+Our federated pipeline demonstrates privacy benefits (data never leaves the farm) and enables collaborative learning from heterogeneous crop data. The non-IID accuracy drop (92.04\% vs.\ 98.92\% for IID on the source domain) highlights the challenge of learning from diverse, farm-specific distributions. In practice, cooperative agricultural networks could benefit from a shared model that improves over time as more clients participate.
 
 \subsection{Knowledge Distillation Trade-off and Statistical Significance}
 
-KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.41 $\pm$ 0.37\% source accuracy (vs.\ 93.07 $\pm$ 1.95\% without KD), and target F1 degrades to 9.73 $\pm$ 1.29\% (vs.\ 11.21 $\pm$ 1.51\% without KD). Although the absolute domain gap is reduced, this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization.
+KD trades off source accuracy. In our experiments, it did not lead to better target generalization. FedAvg non-IID + KD achieves only 85.18\% source accuracy (vs.\ 92.04\% without KD), and target macro-F1 degrades to 9.62\% (vs.\ 12.43\% without KD). Although the absolute domain gap is reduced, this is a consequence of the severe drop in source accuracy rather than an improvement in target domain generalization.
 
-To formally validate this degradation, we conducted paired Student's $t$-tests ($\alpha=0.05$) across the 5-seed target accuracy trials. Comparing \textit{FedAvg non-IID} vs.\ \textit{FedAvg non-IID + KD} yields a statistically significant degradation (paired $t$-test $p = 0.0246$, $t = 3.51$). Under proximal constraints, \textit{FedProx non-IID} similarly outperforms its KD counterpart on target accuracy (paired $t$-test $p < 0.0001$, $t = 56.66$); the exceptionally large $t$-statistic reflects that the per-seed accuracy gap between FedProx non-IID and its KD variant is remarkably stable across all five seeds ($4.94$, $4.57$, $4.51$, $4.78$, $4.55$ pp, $\mathrm{std} = 0.18$ pp). The unusually large paired $t$-statistic arises because the treatment effect is highly consistent across all five paired runs, resulting in very low variance of the paired differences. Although the sample size is limited ($n = 5$), the paired analysis therefore yields a large test statistic. Note that the $t$-tests reported in this text are conducted per-seed across the overall accuracies of the five independent runs ($n=5$). In contrast, the supplementary statistical files (e.g., \texttt{results/statistical\_tests\_target.csv}) report per-sample paired $t$-tests and McNemar's tests evaluating image-level prediction correctness over the 2,670 target-domain evaluation samples ($n=\text{2,670}$), which yields different test statistics. Conversely, the accuracy difference for the IID configuration (\textit{FedAvg IID} vs.\ \textit{FedAvg IID + KD}) was not statistically significant on the target domain (paired $t-test$ $p = 0.5236$, $t = 0.70$), demonstrating that under uniform data distribution, source-trained distillation does not introduce a statistically significant performance gap.
+To formally validate this degradation, we conducted image-level paired Student's $t$-tests and McNemar's tests ($\alpha_{\mathrm{sig}} = 0.05$) over the $n = 2{,}670$ PlantDoc target-domain evaluation samples (per-sample prediction correctness). Comparing \textit{FedAvg non-IID} vs.\ \textit{FedAvg non-IID + KD} yields a statistically significant degradation (paired $t$-test: $t = 2.78$, $p = 0.0058$; McNemar's test: $\chi^2 = 6.50$, $p = 0.0108$). Under proximal constraints, \textit{FedProx non-IID} similarly outperforms its KD counterpart on target accuracy (paired $t$-test: $t = 2.22$, $p = 0.0275$; McNemar's test: $\chi^2 = 7.00$, $p = 0.0433$). Conversely, the target-domain difference for the IID configuration (\textit{FedAvg IID} vs.\ \textit{FedAvg IID + KD}) is not statistically significant (paired $t$-test: $t = 1.80$, $p = 0.0736$; McNemar's test: $\chi^2 = 6.00$, $p = 0.1153$), indicating that under uniform data distribution, source-trained distillation does not induce a statistically significant target drop at $\alpha_{\mathrm{sig}} = 0.05$.
 
 These significance tests indicate that the ViT teacher, trained exclusively on clean PlantVillage imagery, enforces strong source-domain feature representations during distillation, causing the student to overfit to laboratory conditions rather than learning the domain-robust features needed to generalize to field imagery. When confronted with the distribution shift of PlantDoc (occlusion, variable lighting, diverse disease stages), the KD-constrained student degrades more severely than the purely federated student.
 
@@ -444,7 +439,7 @@ To investigate whether alternative KD hyperparameters might recover performance 
 
 \subsection{Domain Gap and Field Realism}
 
-The accuracy gap between the source and target domains highlights the challenge of deploying models trained on controlled datasets to unstructured field conditions. This gap arises from several factors. PlantVillage images depict leaves in isolation against homogeneous backgrounds under consistent laboratory illumination, whereas PlantDoc images capture leaves in natural field settings with overlapping vegetation, variable lighting, and partial occlusion. Additionally, PlantDoc includes early-stage and nuanced disease manifestations largely absent from PlantVillage. These combined distribution differences represent a significant domain shift that cannot be resolved without explicit adaptation mechanisms. While our proposed Batch Normalization statistics adaptation baseline yields a statistically significant improvement (+3.06 pp, $p < 0.001$), a target-domain accuracy of 20.52\% remains far below the typical threshold required for practical agricultural field deployment (e.g., $>80\%$). Thus, while BN statistics alignment is a promising, lightweight, and privacy-safe first step, it is insufficient on its own. Commercial agricultural IoT deployments will require combining such lightweight alignment with more advanced federated unsupervised domain adaptation (UDA) or active learning mechanisms to fully bridge the remaining domain gap. Future work should investigate unsupervised domain adaptation techniques or few-shot fine-tuning on a limited set of labeled field images to address these failure modes.
+The accuracy gap between the source and target domains highlights the challenge of deploying models trained on controlled datasets to unstructured field conditions. This gap arises from several factors. PlantVillage images depict leaves in isolation against homogeneous backgrounds under consistent laboratory illumination, whereas PlantDoc images capture leaves in natural field settings with overlapping vegetation, variable lighting, and partial occlusion. Additionally, PlantDoc includes early-stage and nuanced disease manifestations largely absent from PlantVillage. These combined distribution differences represent a significant domain shift that cannot be resolved without explicit adaptation mechanisms. Even the best zero-shot non-IID federated model (FedAvg non-IID, 19.44\% target accuracy) remains far below the threshold required for practical agricultural field deployment (e.g., $>80\%$). Commercial agricultural IoT deployments will require combining lightweight edge models with explicit federated unsupervised domain adaptation (UDA), test-time adaptation, or active learning mechanisms to bridge the remaining domain gap. Future work should investigate privacy-preserving UDA techniques or few-shot fine-tuning on a limited set of labeled field images to address these failure modes.
 
 \subsection{CPU vs.\ GPU/NPU on Mid-Range Devices}
 
@@ -452,15 +447,14 @@ Our finding that XNNPACK CPU outperforms NNAPI on Galaxy A31 contrasts with resu
 
 \subsection{Limitations}
 
-Several constraints define the boundary conditions of this study. First, PlantDoc contains 28 classes compared to PlantVillage's 36, requiring manual class mapping and introducing evaluation gaps where certain diseases are absent from the target set. Second, the FL simulation uses only $K=10$ clients with fixed non-IID partitioning. Practical IoT deployments involve hundreds of heterogeneous nodes with variable connectivity and partial participation, which this study did not model. Third, hardware validation is limited to a single device (Samsung Galaxy A31); generalization of XNNPACK performance across different SoC families (e.g., Snapdragon vs.\ Helio) requires additional benchmarking. Fourth, the ViT teacher imposes substantial training-phase computational overhead on client nodes. While our cross-silo system model assumes clients are farm gateway servers with GPU acceleration, deploying this distillation pipeline in a cross-device federated learning setup where resource-constrained edge devices (such as the Galaxy A31 itself) perform local training would be computationally prohibitive due to thermal and memory constraints. Exploring lighter teacher architectures (e.g., EfficientNet-B0 or MobileNetV2) or server-side distillation alternatives is crucial for extending this framework to on-device training scenarios. Fifth, per-round training logs were fully retained only for the FedAvg IID (no KD) configuration (six seed runs) and partially for FedAvg IID + KD (one seed run); no per-round logs were preserved for the FedAvg non-IID, FedProx non-IID, or any KD non-IID configuration. Consequently, Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} reflect only the IID convergence profiles, and no round-by-round comparison across all configurations can be made. Future experiments should systematically retain per-round logs for all configurations to enable complete convergence analysis. Sixth, the Knowledge Distillation hyperparameter ablation (Table~\ref{tab:kd_ablation}) is evaluated on a single experimental seed sweep ($\tau \in \{2, 4, 8\}$, $\alpha \in \{0.3, 0.5\}$); while these results provide a directional sensitivity analysis indicating that parameter tuning does not reverse the degradation trend, multi-seed statistical validation across hyperparameter grids remains for future work.
-
+Several constraints define the boundary conditions of this study. First, PlantDoc contains 28 classes compared to PlantVillage's 36, requiring manual class mapping and introducing evaluation gaps where certain diseases are absent from the target set. Second, the FL simulation uses only $K=10$ clients with fixed non-IID partitioning. Practical IoT deployments involve hundreds of heterogeneous nodes with variable connectivity and partial participation, which this study did not model. Third, hardware validation is limited to a single device (Samsung Galaxy A31); generalization of XNNPACK performance across different SoC families (e.g., Snapdragon vs.\ Helio) requires additional benchmarking. Fourth, the ViT teacher imposes substantial training-phase computational overhead on client nodes. While our cross-silo system model assumes clients are farm gateway servers with GPU acceleration, deploying this distillation pipeline in a cross-device federated learning setup where resource-constrained edge devices (such as the Galaxy A31 itself) perform local training would be computationally prohibitive due to thermal and memory constraints. Exploring lighter teacher architectures (e.g., EfficientNet-B0 or MobileNetV2) or server-side distillation alternatives is crucial for extending this framework to on-device training scenarios. Fifth, per-round training logs were fully retained only for the FedAvg IID (no KD) configuration (six seed runs) and partially for FedAvg IID + KD (one seed run); no per-round logs were preserved for the FedAvg non-IID, FedProx non-IID, or any KD non-IID configuration. Consequently, Figs.~\ref{fig:convergence} and~\ref{fig:loss_curves} reflect only the IID convergence profiles, and no round-by-round comparison across all configurations can be made. Future experiments should systematically retain per-round logs for all configurations to enable complete convergence analysis. Sixth, the Knowledge Distillation hyperparameter ablation (Table~\ref{tab:kd_ablation}) is evaluated on a single experimental seed sweep ($\tau \in \{2, 4, 8\}$, $\alpha \in \{0.3, 0.5\}$). Seventh, all main federated results in Table~\ref{tab:accuracy_results} reflect single-seed evaluations (seed 42); multi-seed replication remains important future work once additional GPU budget is available. Eighth, post-quantization accuracy of the exported \texttt{student\_int8.tflite} model on PlantVillage and PlantDoc was not re-evaluated in the retained logs, and edge profiling does not include battery/energy draw, thermal throttling, or live wireless-channel telemetry.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presents an end-to-end pipeline for privacy-preserving, efficient plant disease detection on edge devices, integrating federated learning, knowledge distillation, and model quantization. Evaluation on PlantVillage (source) and PlantDoc (target) demonstrates that FedAvg non-IID achieves the best target-domain performance among FL methods (17.46 $\pm$ 2.17\% accuracy, 11.21 $\pm$ 1.51\% macro-F1), which is comparable to the single-run centralized baseline on the target domain while preserving data privacy. Statistical analysis confirms that Knowledge Distillation from a ViT teacher statistically significantly degrades target generalization in non-IID configurations ($p < 0.05$), a finding attributable to the teacher's strong source-domain bias. The INT8-quantized model achieves 14.47~ms inference latency at 69~FPS on a Samsung Galaxy A31 using XNNPACK CPU delegation, demonstrating the feasibility of real-time edge execution within a 1.76~MB memory footprint.
+This paper presents an empirical evaluation of privacy-preserving, efficient plant disease detection on edge devices, integrating federated learning, knowledge distillation, and post-training quantization. Evaluation on PlantVillage (source) and PlantDoc (target) demonstrates that FedAvg non-IID achieves the best zero-shot target-domain performance among non-IID FL methods (19.44\% accuracy, 12.43\% macro-F1), comparable to the centralized baseline (17.46\% accuracy, 12.90\% macro-F1) while preserving data privacy. Image-level statistical analysis ($n = 2{,}670$) confirms that knowledge distillation from a source-trained ViT-Base teacher statistically significantly degrades target generalization in non-IID configurations (FedAvg non-IID: $p = 0.0058$; FedProx non-IID: $p = 0.0275$), attributable to the teacher's strong source-domain bias. The INT8-quantized model achieves 14.47~ms mean inference latency (69.1~FPS, p95 = 16.26~ms) on a Samsung Galaxy A31 using 4-thread XNNPACK CPU delegation, demonstrating the feasibility of real-time edge execution within a 1.76~MB storage footprint and 10.86~MB runtime RAM.
 
-These results indicate that FL and model compression can address privacy and resource constraints for agricultural IoT. However, bridging the 72.04~pp source-to-target macro-F1 gap remains the principal open challenge. Future work will: (1) scale FL simulations to $K \in \{20, 50\}$ clients with partial participation to model realistic IoT network conditions; (2) explore domain-aware KD variants and lightweight teacher architectures (e.g., EfficientNet-B0) that are inherently more robust to distributional shift, addressing the teacher-student mismatch confirmed by our hyperparameter ablation; (3) investigate federated unsupervised domain adaptation to reduce the source-to-target gap without requiring labeled field imagery; (4) validate across additional mid-range SoC families to generalize the XNNPACK findings; and (5) extend to real-world multi-farm deployments as labeled field data becomes available.
+These results indicate that FL and model compression can address privacy and resource constraints for agricultural IoT. However, bridging the 71.23~pp source-to-target macro-F1 gap remains the principal open challenge. Future work will: (1) scale FL simulations to $K \in \{20, 50\}$ clients with partial participation to model realistic IoT network conditions; (2) explore domain-aware KD variants and lightweight teacher architectures (e.g., EfficientNet-B0) that are inherently more robust to distributional shift, addressing the teacher-student mismatch confirmed by our hyperparameter ablation; (3) investigate federated unsupervised domain adaptation to reduce the source-to-target gap without requiring labeled field imagery; (4) validate across additional mid-range SoC families to generalize the XNNPACK findings; and (5) extend to real-world multi-farm deployments as labeled field data becomes available.
 
 
 \section*{Acknowledgment}
