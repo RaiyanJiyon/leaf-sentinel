@@ -37,6 +37,15 @@ env/
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
+# ── LaTeX compilation artifacts ───────────────────────────────────────────────
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+
 # ── OS artefacts ─────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
@@ -46,8 +55,9 @@ Thumbs.db
 .vscode/settings.json
 
 # ── Misc ──────────────────────────────────────────────────────────────────────
-*.log
 *.tmp
 
-# 
-results/
+# ── Testing ───────────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
