@@ -30,7 +30,7 @@ def model_size_mb(model: nn.Module) -> float:
     """
     Estimate model size in megabytes (FP32 in-memory).
 
-    Formula: trainable_params * 4 bytes / 1_000_000
+    Formula: trainable_params * 4 bytes / (1024 ** 2)
 
     Args:
         model: PyTorch model.
@@ -38,7 +38,7 @@ def model_size_mb(model: nn.Module) -> float:
     Returns:
         Approximate FP32 size in MB.
     """
-    return count_parameters(model) * 4 / 1_000_000
+    return count_parameters(model) * 4 / (1024 ** 2)
 
 
 def model_file_size_mb(filepath: Path) -> float:
@@ -57,7 +57,7 @@ def model_file_size_mb(filepath: Path) -> float:
     filepath = Path(filepath)
     if not filepath.exists():
         raise FileNotFoundError(f"Model file not found: {filepath}")
-    return filepath.stat().st_size / 1_000_000
+    return filepath.stat().st_size / (1024 ** 2)
 
 
 def format_duration(seconds: float) -> str:
