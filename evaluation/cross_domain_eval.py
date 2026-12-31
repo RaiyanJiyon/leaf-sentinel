@@ -195,8 +195,6 @@ class CrossDomainEvaluator:
         Returns:
             Full results dict from CrossDomainEvaluator.evaluate().
         """
-        from config.config_loader import get_data_root
-
         checkpoint_path = Path(checkpoint_path)
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -204,52 +202,9 @@ class CrossDomainEvaluator:
         if device is None:
             device = config["environment"].get("device", "cpu")
 
-        # ── Load student model ────────────────────────────────────────
-        logger.info("Loading student model from %s", checkpoint_path)
-        student = get_student(config, device=device)
-        ModelCheckpoint.load_for_inference(checkpoint_path, student, device=device)
-        student.eval()
+        student = _load_student_model(checkpoint_path, config, device)
+        source_loader, target_loader = _create_evaluation_loaders(config)
 
-        # ── Build data loaders ────────────────────────────────────────
-        data_cfg = config["data"]
-        num_workers = config["environment"].get("num_workers", 2)
-        batch_size  = config["federated_learning"].get("batch_size", 32)
-        seed        = config["environment"].get("seed", 42)
-
-        test_tf = AugmentationPipeline.get_test_transforms(data_cfg)
-
-        # Source: PlantVillage val split
-        pv_root = get_data_root(config, "plantvillage")
-        items   = PlantVillageDataset.scan_directory(pv_root)
-        paths   = [i[0] for i in items]
-        labels  = [i[1] for i in items]
-        split   = StratifiedSplitter.split(
-            paths, labels,
-            train_ratio=data_cfg["plantvillage_train_ratio"],
-            val_ratio=data_cfg["plantvillage_val_ratio"],
-            test_ratio=data_cfg["plantvillage_test_ratio"],
-            seed=seed,
-        )
-        source_ds = PlantVillageDataset(pv_root, split.val_indices, test_tf, seed=seed)
-        source_loader = make_dataloader(
-            source_ds, batch_size=batch_size, shuffle=False,
-            num_workers=num_workers, seed=seed,
-        )
-
-        # Target: PlantDoc test split
-        pd_root = get_data_root(config, "plantdoc_train")
-        target_ds = PlantDocDataset(pd_root, split="test", transform=test_tf, seed=seed)
-        target_loader = make_dataloader(
-            target_ds, batch_size=batch_size, shuffle=False,
-            num_workers=num_workers, seed=seed,
-        )
-
-        logger.info(
-            "Source samples=%d | Target samples=%d",
-            len(source_ds), len(target_ds),
-        )
-
-        # ── Evaluate ──────────────────────────────────────────────────
         evaluator = CrossDomainEvaluator(
             model=student,
             source_loader=source_loader,
@@ -259,63 +214,130 @@ class CrossDomainEvaluator:
         )
         results = evaluator.evaluate()
 
-        # ── Save metrics (exclude raw preds lists from metrics.json) ──
-        metrics_to_save = {
-            k: v for k, v in results.items()
-            if not k.endswith("_predictions") and not k.endswith("_targets")
-        }
-        with open(output_dir / "metrics.json", "w") as f:
-            json.dump(metrics_to_save, f, indent=2)
-        logger.info("Metrics saved → %s/metrics.json", output_dir)
-
-        # ── Save raw predictions (for statistical tests) ──────────────
-        predictions_data = {
-            "source_predictions": results["source_predictions"],
-            "source_targets":     results["source_targets"],
-            "target_predictions": results["target_predictions"],
-            "target_targets":     results["target_targets"],
-            "checkpoint":         str(checkpoint_path),
-        }
-        with open(output_dir / "predictions.json", "w") as f:
-            json.dump(predictions_data, f)
-        logger.info("Predictions saved → %s/predictions.json", output_dir)
-
-        # ── Human-readable summary ────────────────────────────────────
-        summary_lines = [
-            f"Checkpoint : {checkpoint_path}",
-            f"",
-            f"Source (PlantVillage val)",
-            f"  Accuracy  : {results['source_accuracy']:.4f}",
-            f"  Macro F1  : {results['source_macro_f1']:.4f}",
-            f"  Samples   : {results['source_num_samples']}",
-            f"",
-            f"Target (PlantDoc test)",
-            f"  Accuracy  : {results['target_accuracy']:.4f}",
-            f"  Macro F1  : {results['target_macro_f1']:.4f}",
-            f"  Samples   : {results['target_num_samples']}",
-            f"",
-            f"Domain Gap",
-            f"  Δ Accuracy: {results['domain_gap_accuracy']:.4f}",
-            f"  Δ F1      : {results['domain_gap_f1']:.4f}",
-            f"",
-            f"Top-5 target classes by F1:",
-        ]
-        top5 = sorted(
-            results["target_per_class_f1"].items(), key=lambda x: x[1], reverse=True
-        )[:5]
-        for cls, f1 in top5:
-            summary_lines.append(f"  {cls:<50} {f1:.4f}")
-
-        summary_lines.append("")
-        summary_lines.append("Bottom-5 target classes by F1:")
-        bot5 = sorted(
-            results["target_per_class_f1"].items(), key=lambda x: x[1]
-        )[:5]
-        for cls, f1 in bot5:
-            summary_lines.append(f"  {cls:<50} {f1:.4f}")
-
-        with open(output_dir / "eval_summary.txt", "w") as f:
-            f.write("\n".join(summary_lines) + "\n")
-        logger.info("Summary saved → %s/eval_summary.txt", output_dir)
+        _save_metrics(results, output_dir)
+        _save_predictions(results, checkpoint_path, output_dir)
+        _save_summary(results, checkpoint_path, output_dir)
 
         return results
+
+
+# ---------------------------------------------------------------------------
+# Helper functions for evaluate_model
+# ---------------------------------------------------------------------------
+
+def _load_student_model(checkpoint_path: Path, config: dict, device: str) -> nn.Module:
+    """Load student model from checkpoint for inference."""
+    logger.info("Loading student model from %s", checkpoint_path)
+    student = get_student(config, device=device)
+    ModelCheckpoint.load_for_inference(checkpoint_path, student, device=device)
+    student.eval()
+    return student
+
+
+def _create_evaluation_loaders(config: dict) -> tuple[DataLoader, DataLoader]:
+    """Create source and target data loaders for evaluation."""
+    from config.config_loader import get_data_root
+
+    data_cfg = config["data"]
+    num_workers = config["environment"].get("num_workers", 2)
+    batch_size = config["federated_learning"].get("batch_size", 32)
+    seed = config["environment"].get("seed", 42)
+
+    test_tf = AugmentationPipeline.get_test_transforms(data_cfg)
+
+    pv_root = get_data_root(config, "plantvillage")
+    items = PlantVillageDataset.scan_directory(pv_root)
+    paths = [i[0] for i in items]
+    labels = [i[1] for i in items]
+    split = StratifiedSplitter.split(
+        paths, labels,
+        train_ratio=data_cfg["plantvillage_train_ratio"],
+        val_ratio=data_cfg["plantvillage_val_ratio"],
+        test_ratio=data_cfg["plantvillage_test_ratio"],
+        seed=seed,
+    )
+    source_ds = PlantVillageDataset(pv_root, split.val_indices, test_tf, seed=seed)
+    source_loader = make_dataloader(
+        source_ds, batch_size=batch_size, shuffle=False,
+        num_workers=num_workers, seed=seed,
+    )
+
+    pd_root = get_data_root(config, "plantdoc_train")
+    target_ds = PlantDocDataset(pd_root, split="test", transform=test_tf, seed=seed)
+    target_loader = make_dataloader(
+        target_ds, batch_size=batch_size, shuffle=False,
+        num_workers=num_workers, seed=seed,
+    )
+
+    logger.info(
+        "Source samples=%d | Target samples=%d",
+        len(source_ds), len(target_ds),
+    )
+
+    return source_loader, target_loader
+
+
+def _save_metrics(results: dict, output_dir: Path) -> None:
+    """Save scalar metrics to metrics.json (excluding raw predictions)."""
+    metrics_to_save = {
+        k: v for k, v in results.items()
+        if not k.endswith("_predictions") and not k.endswith("_targets")
+    }
+    with open(output_dir / "metrics.json", "w") as f:
+        json.dump(metrics_to_save, f, indent=2)
+    logger.info("Metrics saved → %s/metrics.json", output_dir)
+
+
+def _save_predictions(results: dict, checkpoint_path: Path, output_dir: Path) -> None:
+    """Save raw predictions and targets for statistical analysis."""
+    predictions_data = {
+        "source_predictions": results["source_predictions"],
+        "source_targets": results["source_targets"],
+        "target_predictions": results["target_predictions"],
+        "target_targets": results["target_targets"],
+        "checkpoint": str(checkpoint_path),
+    }
+    with open(output_dir / "predictions.json", "w") as f:
+        json.dump(predictions_data, f)
+    logger.info("Predictions saved → %s/predictions.json", output_dir)
+
+
+def _save_summary(results: dict, checkpoint_path: Path, output_dir: Path) -> None:
+    """Generate and save human-readable evaluation summary."""
+    summary_lines = [
+        f"Checkpoint : {checkpoint_path}",
+        f"",
+        f"Source (PlantVillage val)",
+        f"  Accuracy  : {results['source_accuracy']:.4f}",
+        f"  Macro F1  : {results['source_macro_f1']:.4f}",
+        f"  Samples   : {results['source_num_samples']}",
+        f"",
+        f"Target (PlantDoc test)",
+        f"  Accuracy  : {results['target_accuracy']:.4f}",
+        f"  Macro F1  : {results['target_macro_f1']:.4f}",
+        f"  Samples   : {results['target_num_samples']}",
+        f"",
+        f"Domain Gap",
+        f"  Δ Accuracy: {results['domain_gap_accuracy']:.4f}",
+        f"  Δ F1      : {results['domain_gap_f1']:.4f}",
+        f"",
+        f"Top-5 target classes by F1:",
+    ]
+
+    top5 = sorted(
+        results["target_per_class_f1"].items(), key=lambda x: x[1], reverse=True
+    )[:5]
+    for cls, f1 in top5:
+        summary_lines.append(f"  {cls:<50} {f1:.4f}")
+
+    summary_lines.append("")
+    summary_lines.append("Bottom-5 target classes by F1:")
+    bot5 = sorted(
+        results["target_per_class_f1"].items(), key=lambda x: x[1]
+    )[:5]
+    for cls, f1 in bot5:
+        summary_lines.append(f"  {cls:<50} {f1:.4f}")
+
+    with open(output_dir / "eval_summary.txt", "w") as f:
+        f.write("\n".join(summary_lines) + "\n")
+    logger.info("Summary saved → %s/eval_summary.txt", output_dir)
