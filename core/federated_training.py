@@ -10,15 +10,13 @@ import copy
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 import torch
 import torch.nn.functional as F
-from torch import Tensor
 from torch.utils.data import DataLoader
 
 from config.config_loader import get_data_root
-from core.aggregation_strategies import fedavg_aggregate
 from core.communication_tracker import CommunicationTracker
 from core.federated_client import FederatedClient
 from core.federated_server import FedAvgServer, FedProxServer, FederatedServer

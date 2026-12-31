@@ -6,7 +6,6 @@ Load, validate, and resolve paths from config.yaml.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import yaml

@@ -11,7 +11,6 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 import torch.nn as nn
-from torch import Tensor
 
 from core.aggregation_strategies import fedavg_aggregate, fedprox_aggregate
 from utils.logging_utils import get_logger

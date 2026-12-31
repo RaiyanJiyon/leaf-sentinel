@@ -26,7 +26,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from data.augmentation import AugmentationPipeline
-from data.class_mapping import NUM_CLASSES, PLANTVILLAGE_CLASSES
+from data.class_mapping import PLANTVILLAGE_CLASSES
 from data.data_splitter import StratifiedSplitter
 from data.data_utils import make_dataloader
 from data.dataset_loaders import PlantDocDataset, PlantVillageDataset
