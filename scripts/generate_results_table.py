@@ -39,7 +39,7 @@ from evaluation.analysis_utils import compute_domain_gap_analysis, format_result
 from utils.logging_utils import get_logger, setup_root_logger
 
 # Student model size: actual .pt checkpoint file size as reported by training
-# (matches PHASE5_RESULTS.md and centralized_student_final final_metrics.json)
+# (matches federated_training_results.md and centralized_student_final final_metrics.json)
 _STUDENT_SIZE_MB = 6.22
 
 

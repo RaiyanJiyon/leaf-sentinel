@@ -558,7 +558,7 @@ adb start-server
 For issues or questions:
 1. Check [Troubleshooting](#troubleshooting) section above
 2. Review `results/fed_edge_crop_exported_models/adb_benchmark_summary.json` for detailed benchmark metrics
-3. See `results/PHASE_7_BENCHMARK_REPORT.md` for comprehensive analysis
+3. See `results/edge_device_benchmark_report.md` for comprehensive analysis
 4. Check project GitHub issues: https://github.com/RaiyanJiyon/fed-edge-crop
 
 ---
