@@ -273,12 +273,6 @@ class FederatedTrainer:
 def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer":
     """Build a ready-to-run FederatedTrainer from a config dict.
 
-    Handles:
-    - Data loading and splitting (IID or non-IID)
-    - Model creation
-    - Client and server setup
-    - Communication tracker initialisation
-
     Args:
         cfg:         Full project config dict (from load_config).
         results_dir: Directory for logs and checkpoints.
@@ -287,24 +281,47 @@ def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer
         Configured FederatedTrainer ready to call .run() on.
     """
     set_seeds(cfg.get("environment", {}).get("seed", 42))
-
-    device = cfg.get("environment", {}).get("device", "cpu")
-    fl_cfg = cfg["federated_learning"]
-    data_cfg = cfg["data"]
-
     train_cfg = FederatedTrainConfig.from_config(cfg)
+    device = cfg.get("environment", {}).get("device", "cpu")
 
-    # --- Models ---
+    teacher, student = _load_teacher_and_student_models(cfg, device)
+    source_val_loader, target_val_loader = _create_validation_loaders(cfg, train_cfg)
+    clients = _create_federated_clients(cfg, train_cfg, student, teacher, device)
+    server = _create_federated_server(train_cfg, student, device, cfg)
+    comm_tracker = _create_communication_tracker(train_cfg.num_clients, student)
+
+    logger.info(
+        "[FL] Trainer built | algo=%s | clients=%d | upload_size=%.2fMB",
+        train_cfg.algorithm, train_cfg.num_clients, model_size_mb(student),
+    )
+
+    return FederatedTrainer(
+        config=train_cfg,
+        server=server,
+        clients=clients,
+        target_val_loader=target_val_loader,
+        source_val_loader=source_val_loader,
+        results_dir=results_dir,
+        comm_tracker=comm_tracker,
+    )
+
+
+def _load_teacher_and_student_models(cfg: dict, device: str):
+    """Load and configure teacher (frozen) and student models."""
     teacher, student = get_teacher_and_student(cfg, device=device)
     teacher.eval()
     for p in teacher.parameters():
         p.requires_grad_(False)
+    return teacher, student
 
-    # --- PlantVillage (source) data ---
-    pv_root = get_data_root(cfg, "plantvillage")
-    train_transform = AugmentationPipeline.from_config(data_cfg, "train")
+
+def _create_validation_loaders(cfg: dict, train_cfg: FederatedTrainConfig):
+    """Create validation data loaders for source and target domains."""
+    data_cfg = cfg["data"]
+    fl_cfg = cfg["federated_learning"]
     test_transform = AugmentationPipeline.from_config(data_cfg, "test")
 
+    pv_root = get_data_root(cfg, "plantvillage")
     all_items = PlantVillageDataset.scan_directory(pv_root)
     all_paths = [item[0] for item in all_items]
     all_labels = [item[1] for item in all_items]
@@ -328,7 +345,6 @@ def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer
         shuffle=False, num_workers=0, seed=train_cfg.seed,
     )
 
-    # --- PlantDoc (target) data ---
     pd_root = get_data_root(cfg, "plantdoc_train")
     pd_val = PlantDocDataset(
         pd_root, split="train",
@@ -339,26 +355,57 @@ def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer
         shuffle=False, num_workers=0, seed=train_cfg.seed,
     )
 
-    # --- FL client split (train partition only) ---
-    num_clients = train_cfg.num_clients
-    alpha = fl_cfg.get("non_iid_alpha", 0.1)
+    return source_val_loader, target_val_loader
 
-    # Extract only the train portion so val/test data are never seen by clients.
-    train_global_indices = split.train_indices          # global into scan_directory
-    train_paths  = [all_paths[i]  for i in train_global_indices]
+
+def _create_federated_clients(
+    cfg: dict,
+    train_cfg: FederatedTrainConfig,
+    student,
+    teacher,
+    device: str,
+):
+    """Initialize federated clients with their training data splits."""
+    data_cfg = cfg["data"]
+    fl_cfg = cfg["federated_learning"]
+    pv_root = get_data_root(cfg, "plantvillage")
+
+    train_transform = AugmentationPipeline.from_config(data_cfg, "train")
+    test_transform = AugmentationPipeline.from_config(data_cfg, "test")
+
+    all_items = PlantVillageDataset.scan_directory(pv_root)
+    all_paths = [item[0] for item in all_items]
+    all_labels = [item[1] for item in all_items]
+
+    train_ratio = data_cfg.get("plantvillage_train_ratio", 0.6)
+    val_ratio = data_cfg.get("plantvillage_val_ratio", 0.2)
+    test_ratio = data_cfg.get("plantvillage_test_ratio", 0.2)
+
+    split = StratifiedSplitter.split(
+        all_paths, all_labels,
+        train_ratio=train_ratio, val_ratio=val_ratio, test_ratio=test_ratio,
+        seed=train_cfg.seed,
+    )
+
+    train_global_indices = split.train_indices
+    train_paths = [all_paths[i] for i in train_global_indices]
     train_labels = [all_labels[i] for i in train_global_indices]
 
+    alpha = fl_cfg.get("non_iid_alpha", 0.1)
     if train_cfg.iid_mode:
         client_dists_local = NonIIDSplitter.split_iid(
-            train_paths, train_labels, num_clients=num_clients, seed=train_cfg.seed
+            train_paths, train_labels,
+            num_clients=train_cfg.num_clients,
+            seed=train_cfg.seed,
         )
     else:
         client_dists_local = NonIIDSplitter.split_dirichlet(
-            train_paths, train_labels, num_clients=num_clients,
-            alpha=alpha, seed=train_cfg.seed,
+            train_paths, train_labels,
+            num_clients=train_cfg.num_clients,
+            alpha=alpha,
+            seed=train_cfg.seed,
         )
 
-    # Map local indices (into train_paths) back to global scan_directory indices.
     client_dists = []
     for dist in client_dists_local:
         global_image_indices = [train_global_indices[li] for li in dist.image_indices]
@@ -368,8 +415,6 @@ def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer
             class_distribution=dist.class_distribution,
         ))
 
-    # Build per-client train and eval datasets.
-    # Use ~10% of each client's indices (min 8) as a local eval split.
     clients: List[FederatedClient] = []
     for dist in client_dists:
         indices = list(dist.image_indices)
@@ -391,45 +436,43 @@ def build_trainer_from_config(cfg: dict, results_dir: Path) -> "FederatedTrainer
             train_dataset=client_train_ds,
             eval_dataset=client_eval_ds,
             student_model=copy.deepcopy(student),
-            teacher_model=teacher,   # shared reference (frozen)
+            teacher_model=teacher,
             config=cfg,
             device=device,
         )
         clients.append(client)
 
-    # --- Server ---
+    return clients
+
+
+def _create_federated_server(
+    train_cfg: FederatedTrainConfig,
+    student,
+    device: str,
+    cfg: dict,
+):
+    """Initialize federated server (FedAvg or FedProx)."""
+    fl_cfg = cfg["federated_learning"]
+
     if train_cfg.algorithm == "fedprox":
-        server = FedProxServer(
+        return FedProxServer(
             global_model=copy.deepcopy(student),
-            num_clients=num_clients,
+            num_clients=train_cfg.num_clients,
             device=device,
             mu=fl_cfg.get("fedprox_mu", 0.01),
         )
     else:
-        server = FedAvgServer(
+        return FedAvgServer(
             global_model=copy.deepcopy(student),
-            num_clients=num_clients,
+            num_clients=train_cfg.num_clients,
             device=device,
         )
 
-    # --- Communication tracker ---
-    upload_size = model_size_mb(student)
-    comm_tracker = CommunicationTracker(num_clients=num_clients, model_size_mb=upload_size)
 
-    logger.info(
-        "[FL] Trainer built | algo=%s | clients=%d | upload_size=%.2fMB",
-        train_cfg.algorithm, num_clients, upload_size,
-    )
-
-    return FederatedTrainer(
-        config=train_cfg,
-        server=server,
-        clients=clients,
-        target_val_loader=target_val_loader,
-        source_val_loader=source_val_loader,
-        results_dir=results_dir,
-        comm_tracker=comm_tracker,
-    )
+def _create_communication_tracker(num_clients: int, model) -> CommunicationTracker:
+    """Initialize communication tracker with model size."""
+    upload_size = model_size_mb(model)
+    return CommunicationTracker(num_clients=num_clients, model_size_mb=upload_size)
 
 
 # ---------------------------------------------------------------------------
